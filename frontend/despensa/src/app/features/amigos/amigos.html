@@ -1,1 +1,67 @@
-<p>amigos works!</p>
+<section class="friends-page" aria-labelledby="friends-title">
+	<header class="friends-page__header">
+		<div>
+			<p class="eyebrow">La compra se disfruta más en compañía</p>
+			<h1 id="friends-title">Amigos</h1>
+		</div>
+		<a class="button-primary requests-link" routerLink="/app/amigos/solicitudes">
+			<span>Gestionar solicitudes</span>
+			@if (solicitudesRecibidas().length > 0) {
+			<span class="requests-badge" [attr.aria-label]="solicitudesRecibidas().length + ' solicitudes pendientes'">
+				{{ solicitudesRecibidas().length }}
+			</span>
+			}
+		</a>
+	</header>
+
+	@if (usuarioId() === null) {
+	<p class="empty-state" role="status">Inicia sesión para ver tus amigos.</p>
+	} @else {
+	<section class="friends-section" aria-labelledby="friends-list-title">
+		<div class="section-heading">
+			<div>
+				<p class="card-eyebrow">Tu círculo</p>
+				<h2 id="friends-list-title">Mis amigos</h2>
+			</div>
+			<span class="count-badge" aria-label="{{ amigos().length }} amigos">
+				{{ amigos().length }}
+			</span>
+		</div>
+
+		@if (isLoadingAmigos()) {
+		<p class="empty-state" role="status">Cargando amigos...</p>
+		} @else if (amigosError()) {
+		<div class="error-state" role="alert">
+			<p>{{ amigosError() }}</p>
+			<button class="button-secondary" type="button" (click)="cargarAmigos()">
+				Reintentar
+			</button>
+		</div>
+		} @else if (amigos().length === 0) {
+		<p class="empty-state">
+			Todavía no tienes amigos añadidos. Puedes enviar una solicitud desde Gestionar solicitudes.
+		</p>
+		} @else {
+		<ul class="people-list">
+			@for (amigo of amigos(); track amigo.usuarioId) {
+			<li class="person-card">
+				<span class="person-avatar" aria-hidden="true">
+					{{ amigo.nombre.charAt(0) }}{{ amigo.apellidos.charAt(0) }}
+				</span>
+				<span class="person-card__details">
+					<strong>{{ amigo.nombre }} {{ amigo.apellidos }}</strong>
+					<span>{{ amigo.email }}</span>
+				</span>
+			</li>
+			}
+		</ul>
+		}
+	</section>
+	}
+
+	@if (solicitudesError()) {
+	<p class="status-note" role="status">{{ solicitudesError() }}</p>
+	} @else if (isLoadingSolicitudes()) {
+	<span class="visually-hidden" role="status">Comprobando solicitudes pendientes...</span>
+	}
+</section>
