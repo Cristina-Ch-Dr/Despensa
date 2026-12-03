@@ -1,7 +1,9 @@
 package com.pabei.Despensa.domain.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
@@ -9,7 +11,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 public class Grupo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,4 +30,14 @@ public class Grupo {
 
     @OneToMany(mappedBy = "grupo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Lista> listas = new HashSet<>();
+
+    public void agregarLista(Lista lista) {
+        listas.add(lista);
+        lista.setGrupo(this);
+    }
+
+    public void quitarLista(Lista lista) {
+        listas.remove(lista);
+        lista.setGrupo(null);
+    }
 }

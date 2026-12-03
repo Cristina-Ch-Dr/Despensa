@@ -21,7 +21,7 @@
 | **Amigos** | Usuarios con los que has conectado mediante una solicitud de amistad. Puedes añadirlos a tus grupos. |
 | **Grupo** | Un hogar o un conjunto de personas que comparten compras (por ejemplo: *Casa*, *Piso de Madrid*, *Viaje de verano*). |
 | **Lista** | Una lista de la compra dentro de un grupo (por ejemplo: *Compra semanal*, *Mercadona*, *Limpieza*). |
-| **Producto** | Un artículo con nombre, descripción, categoría y precio orientativo que se añade a las listas. |
+| **Producto** | Algo apuntado en una lista: nombre, cantidad y unidad opcionales y una nota. Guarda quién lo añadió y, cuando se compra, quién lo compró y cuándo. |
 
 ---
 
@@ -74,6 +74,8 @@ CREATE DATABASE "Despensa";
 ```
 
 Las tablas se crean solas al arrancar el backend (`spring.jpa.hibernate.ddl-auto=update`). Si quieres datos de ejemplo, ejecuta después `BBDD-data/data.sql`.
+
+> `ddl-auto=update` añade tablas y columnas, pero no borra ni transforma las que ya existen. Si cambia el modelo de una tabla con datos (como pasó con `producto`), hay que ajustarla a mano antes de arrancar.
 
 ### 2. Backend
 
@@ -136,7 +138,7 @@ cd frontend/despensa && npm test
 
 - [ ] Grupos: crear, editar, invitar amigos y ver miembros (la pantalla existe, pero está vacía).
 - [ ] Listas: crear listas dentro de un grupo y organizarlas por tienda.
-- [ ] Productos: catálogo, añadir y quitar de una lista, cantidades.
+- [ ] Productos: añadir, editar y quitar productos de una lista (endpoints y pantalla).
 - [ ] Marcar productos como comprados durante la compra.
 - [ ] Autenticación con JWT y proteger los endpoints (ahora mismo la seguridad está abierta).
 - [ ] Perfil de usuario.
