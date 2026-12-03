@@ -4,12 +4,7 @@ import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 
 export interface EnviarSolicitudAmistadRequest {
-  solicitanteId: number;
   emailDestinatario: string;
-}
-
-export interface ResponderSolicitudAmistadRequest {
-  destinatarioId: number;
 }
 
 export type EstadoSolicitudAmistad = 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA';
@@ -35,18 +30,15 @@ export class AmigosService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/amigos`;
 
-  listarAmigos(usuarioId: number): Observable<AmigoResponse[]> {
-    return this.http.get<AmigoResponse[]>(this.apiUrl, {
-      params: { usuarioId },
-    });
+  // El usuario actual lo deduce la API a partir del token: no se envía su ID.
+
+  listarAmigos(): Observable<AmigoResponse[]> {
+    return this.http.get<AmigoResponse[]>(this.apiUrl);
   }
 
-  listarSolicitudes(
-    usuarioId: number,
-    direccion: DireccionSolicitudAmistad,
-  ): Observable<SolicitudAmistadResponse[]> {
+  listarSolicitudes(direccion: DireccionSolicitudAmistad): Observable<SolicitudAmistadResponse[]> {
     return this.http.get<SolicitudAmistadResponse[]>(`${this.apiUrl}/solicitudes`, {
-      params: { usuarioId, estado: 'PENDIENTE', direccion },
+      params: { estado: 'PENDIENTE', direccion },
     });
   }
 
@@ -56,29 +48,21 @@ export class AmigosService {
     return this.http.post<SolicitudAmistadResponse>(`${this.apiUrl}/solicitudes`, request);
   }
 
-  aceptarSolicitud(
-    solicitudId: number,
-    request: ResponderSolicitudAmistadRequest,
-  ): Observable<SolicitudAmistadResponse> {
+  aceptarSolicitud(solicitudId: number): Observable<SolicitudAmistadResponse> {
     return this.http.post<SolicitudAmistadResponse>(
       `${this.apiUrl}/solicitudes/${solicitudId}/aceptar`,
-      request,
+      null,
     );
   }
 
-  rechazarSolicitud(
-    solicitudId: number,
-    request: ResponderSolicitudAmistadRequest,
-  ): Observable<SolicitudAmistadResponse> {
+  rechazarSolicitud(solicitudId: number): Observable<SolicitudAmistadResponse> {
     return this.http.post<SolicitudAmistadResponse>(
       `${this.apiUrl}/solicitudes/${solicitudId}/rechazar`,
-      request,
+      null,
     );
   }
 
-  cancelarSolicitud(solicitudId: number, solicitanteId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/solicitudes/${solicitudId}`, {
-      params: { solicitanteId },
-    });
+  cancelarSolicitud(solicitudId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/solicitudes/${solicitudId}`);
   }
 }

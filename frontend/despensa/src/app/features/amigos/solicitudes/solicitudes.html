@@ -6,9 +6,6 @@
 		<p class="page-intro">Envía invitaciones y revisa las solicitudes pendientes.</p>
 	</header>
 
-	@if (usuarioId() === null) {
-	<p class="empty-state" role="status">Inicia sesión para gestionar solicitudes.</p>
-	} @else {
 	<section class="requests-card add-request" aria-labelledby="send-request-title">
 		<div>
 			<p class="card-eyebrow">Nuevas amistades</p>
@@ -111,5 +108,4 @@
 			}
 		</section>
 	</div>
-	}
 </section>

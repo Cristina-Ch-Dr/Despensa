@@ -14,9 +14,6 @@
 		</a>
 	</header>
 
-	@if (usuarioId() === null) {
-	<p class="empty-state" role="status">Inicia sesión para ver tus amigos.</p>
-	} @else {
 	<section class="friends-section" aria-labelledby="friends-list-title">
 		<div class="section-heading">
 			<div>
@@ -57,7 +54,6 @@
 		</ul>
 		}
 	</section>
-	}
 
 	@if (solicitudesError()) {
 	<p class="status-note" role="status">{{ solicitudesError() }}</p>

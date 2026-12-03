@@ -45,7 +45,6 @@
         <p id="confirm-error" class="field-error" aria-live="polite">{{ fieldErrors().passwordConfirmation }}</p>
 
         <p class="form-error" aria-live="polite">{{ errorMessage() }}</p>
-        <p class="form-success" aria-live="polite">{{ successMessage() }}</p>
         <button class="button-primary" type="submit" [disabled]="isSubmitting()">
             {{ isSubmitting() ? 'Creando...' : 'Crear cuenta' }}
         </button>

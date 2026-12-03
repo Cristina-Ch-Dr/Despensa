@@ -25,6 +25,7 @@ describe('Login', () => {
 
   afterEach(() => {
     httpTestingController.verify();
+    localStorage.clear();
   });
 
   it('should create', () => {
@@ -38,7 +39,11 @@ describe('Login', () => {
     (fixture.nativeElement.querySelector('#password') as HTMLInputElement).value = 'password';
 
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    httpTestingController.expectOne('/api/auth/login').flush({});
+    httpTestingController.expectOne('/api/auth/login').flush({
+      token: 'jwt',
+      expiraEn: new Date(Date.now() + 60_000).toISOString(),
+      usuario: { usuarioId: 1, nombre: 'Ana', apellidos: 'López', email: 'persona@example.com' },
+    });
 
     expect(navigateSpy).toHaveBeenCalledWith('/app');
   });

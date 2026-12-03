@@ -13,6 +13,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -108,6 +110,14 @@ public class ApiExceptionHandler {
             HttpServletRequest request
     ) {
         return crearProblema(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail manejarNoAutenticado(AuthenticationException exception, HttpServletRequest request) {
+        String detalle = exception instanceof OAuth2AuthenticationException
+                ? "La sesión no es válida o ha caducado. Vuelve a iniciar sesión."
+                : "Necesitas iniciar sesión para acceder a este recurso.";
+        return crearProblema(HttpStatus.UNAUTHORIZED, detalle, request);
     }
 
     private ProblemDetail crearProblema(HttpStatus status, String detalle, HttpServletRequest request) {

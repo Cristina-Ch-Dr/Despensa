@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
 import {
   AmigosService,
   DireccionSolicitudAmistad,
@@ -15,10 +14,8 @@ import {
   templateUrl: './solicitudes.html',
 })
 export class Solicitudes implements OnInit {
-  private readonly authService = inject(AuthService);
   private readonly amigosService = inject(AmigosService);
 
-  protected readonly usuarioId = this.authService.usuarioId;
   protected readonly solicitudesRecibidas = signal<SolicitudAmistadResponse[]>([]);
   protected readonly solicitudesEnviadas = signal<SolicitudAmistadResponse[]>([]);
   protected readonly isLoadingRecibidas = signal(false);
@@ -33,25 +30,17 @@ export class Solicitudes implements OnInit {
   protected readonly gestionSuccess = signal('');
 
   ngOnInit(): void {
-    if (this.usuarioId() === null) {
-      return;
-    }
     this.cargarSolicitudes('RECIBIDAS');
     this.cargarSolicitudes('ENVIADAS');
   }
 
   protected cargarSolicitudes(direccion: DireccionSolicitudAmistad): void {
-    const usuarioId = this.usuarioId();
-    if (usuarioId === null) {
-      return;
-    }
-
     const loading = direccion === 'RECIBIDAS' ? this.isLoadingRecibidas : this.isLoadingEnviadas;
     const errorMessage = direccion === 'RECIBIDAS' ? this.recibidasError : this.enviadasError;
     loading.set(true);
     errorMessage.set('');
 
-    this.amigosService.listarSolicitudes(usuarioId, direccion).subscribe({
+    this.amigosService.listarSolicitudes(direccion).subscribe({
       next: (solicitudes) => {
         if (direccion === 'RECIBIDAS') {
           this.solicitudesRecibidas.set(solicitudes);
@@ -73,17 +62,12 @@ export class Solicitudes implements OnInit {
     const emailDestinatario = String(new FormData(form).get('emailDestinatario') ?? '')
       .trim()
       .toLowerCase();
-    const solicitanteId = this.usuarioId();
 
     this.sendError.set('');
     this.sendSuccess.set('');
-    if (solicitanteId === null) {
-      this.sendError.set('No hemos podido identificar tu cuenta. Inicia sesión de nuevo.');
-      return;
-    }
 
     this.isSending.set(true);
-    this.amigosService.enviarSolicitud({ solicitanteId, emailDestinatario }).subscribe({
+    this.amigosService.enviarSolicitud({ emailDestinatario }).subscribe({
       next: () => {
         this.isSending.set(false);
         this.sendSuccess.set(`Solicitud enviada a ${emailDestinatario}.`);
@@ -98,20 +82,14 @@ export class Solicitudes implements OnInit {
   }
 
   protected responderSolicitud(solicitudId: number, accion: 'aceptar' | 'rechazar'): void {
-    const destinatarioId = this.usuarioId();
     this.gestionError.set('');
     this.gestionSuccess.set('');
-
-    if (destinatarioId === null) {
-      this.gestionError.set('No hemos podido identificar tu cuenta. Inicia sesión de nuevo.');
-      return;
-    }
 
     this.updatingSolicitudId.set(solicitudId);
     const responder =
       accion === 'aceptar'
-        ? this.amigosService.aceptarSolicitud(solicitudId, { destinatarioId })
-        : this.amigosService.rechazarSolicitud(solicitudId, { destinatarioId });
+        ? this.amigosService.aceptarSolicitud(solicitudId)
+        : this.amigosService.rechazarSolicitud(solicitudId);
 
     responder.subscribe({
       next: (response) => {
@@ -129,17 +107,11 @@ export class Solicitudes implements OnInit {
   }
 
   protected cancelarSolicitud(solicitudId: number): void {
-    const solicitanteId = this.usuarioId();
     this.gestionError.set('');
     this.gestionSuccess.set('');
 
-    if (solicitanteId === null) {
-      this.gestionError.set('No hemos podido identificar tu cuenta. Inicia sesión de nuevo.');
-      return;
-    }
-
     this.updatingSolicitudId.set(solicitudId);
-    this.amigosService.cancelarSolicitud(solicitudId, solicitanteId).subscribe({
+    this.amigosService.cancelarSolicitud(solicitudId).subscribe({
       next: () => {
         this.updatingSolicitudId.set(null);
         this.gestionSuccess.set('Solicitud cancelada.');

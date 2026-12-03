@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -16,10 +16,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 })
 export class Register {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal('');
-  protected readonly successMessage = signal('');
   protected readonly fieldErrors = signal<Errores>({});
 
   protected clearError(campo: Campo): void {
@@ -73,7 +73,6 @@ export class Register {
     const errores = this.validate(datos);
     this.fieldErrors.set(errores);
     this.errorMessage.set('');
-    this.successMessage.set('');
 
     if (Object.keys(errores).length > 0) {
       return;
@@ -84,8 +83,9 @@ export class Register {
     const { nombre, apellidos, email, password } = datos;
     this.authService.register({ nombre, apellidos, email, password }).subscribe({
       next: () => {
+        // El registro deja la sesión iniciada: entramos directamente en la app.
         this.isSubmitting.set(false);
-        this.successMessage.set('Cuenta creada correctamente.');
+        void this.router.navigateByUrl('/app');
       },
       error: (err: HttpErrorResponse) => {
         this.isSubmitting.set(false);
