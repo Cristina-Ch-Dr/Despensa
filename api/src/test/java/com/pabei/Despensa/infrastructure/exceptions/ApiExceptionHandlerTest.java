@@ -3,6 +3,7 @@ package com.pabei.Despensa.infrastructure.exceptions;
 import com.pabei.Despensa.domain.exceptions.CredencialesInvalidasException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
+import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.UsuarioNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.UsuarioYaExisteException;
@@ -48,6 +49,16 @@ class ApiExceptionHandlerTest {
         );
 
         assertError(problem, HttpStatus.BAD_REQUEST, "No puedes enviarte una solicitud de amistad.");
+    }
+
+    @Test
+    void solicitudAjenaDevuelve403() {
+        ProblemDetail problem = handler.manejarNoAutorizado(
+                new SolicitudAmistadNoAutorizadaException("Solo el destinatario puede responder a la solicitud."),
+                request
+        );
+
+        assertError(problem, HttpStatus.FORBIDDEN, "Solo el destinatario puede responder a la solicitud.");
     }
 
     @Test

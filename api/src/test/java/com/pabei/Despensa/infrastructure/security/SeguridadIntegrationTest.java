@@ -99,10 +99,10 @@ class SeguridadIntegrationTest {
         // Carlos no puede aceptarla ni cancelarla en nombre de otros.
         mockMvc.perform(post("/api/amigos/solicitudes/{id}/aceptar", solicitudId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenCarlos))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isForbidden());
         mockMvc.perform(delete("/api/amigos/solicitudes/{id}", solicitudId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenCarlos))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isForbidden());
 
         // Bea la acepta con su propio token y ambas pasan a ser amigas.
         mockMvc.perform(post("/api/amigos/solicitudes/{id}/aceptar", solicitudId)

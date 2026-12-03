@@ -144,7 +144,7 @@ export class Solicitudes implements OnInit {
     if (error.status === 409) {
       return 'Esta solicitud ya ha sido respondida.';
     }
-    if (error.status === 400) {
+    if (error.status === 403) {
       return 'Solo la persona destinataria puede responder a esta solicitud.';
     }
     return 'No hemos podido responder a la solicitud. Inténtalo de nuevo más tarde.';
@@ -157,7 +157,7 @@ export class Solicitudes implements OnInit {
     if (error.status === 409) {
       return 'Solo se pueden cancelar solicitudes que sigan pendientes.';
     }
-    if (error.status === 400) {
+    if (error.status === 403) {
       return 'Solo puedes cancelar las solicitudes que tú has enviado.';
     }
     return 'No hemos podido cancelar la solicitud. Inténtalo de nuevo más tarde.';

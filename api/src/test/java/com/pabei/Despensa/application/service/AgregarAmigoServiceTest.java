@@ -4,6 +4,7 @@ import com.pabei.Despensa.application.services.AgregarAmigoService;
 import com.pabei.Despensa.domain.dto.SolicitudAmistadResponse;
 import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
+import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.model.DireccionSolicitudAmistad;
 import com.pabei.Despensa.domain.model.EstadoSolicitudAmistad;
@@ -193,7 +194,7 @@ class AgregarAmigoServiceTest {
         when(solicitudAmistadRepository.findById(10L)).thenReturn(Optional.of(solicitud));
 
         assertThrows(
-                SolicitudAmistadInvalidaException.class,
+                SolicitudAmistadNoAutorizadaException.class,
                 () -> agregarAmigoService.aceptarSolicitud(10L, 3L)
         );
 
@@ -225,7 +226,7 @@ class AgregarAmigoServiceTest {
         when(solicitudAmistadRepository.findById(10L)).thenReturn(Optional.of(solicitud));
 
         assertThrows(
-                SolicitudAmistadInvalidaException.class,
+                SolicitudAmistadNoAutorizadaException.class,
                 () -> agregarAmigoService.cancelarSolicitud(10L, 2L)
         );
 
