@@ -1,9 +1,9 @@
 package com.pabei.Despensa.infrastructure.controllers;
 
 import com.pabei.Despensa.domain.dto.EnviarSolicitudAmistadRequest;
-import com.pabei.Despensa.domain.dto.ResponderSolicitudAmistadRequest;
 import com.pabei.Despensa.domain.dto.SolicitudAmistadResponse;
 import com.pabei.Despensa.domain.ports.AgregarAmigoPort;
+import com.pabei.Despensa.infrastructure.security.UsuarioActual;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -25,10 +24,11 @@ public class AgregarAmigoController {
 
     @PostMapping
     public ResponseEntity<SolicitudAmistadResponse> enviarSolicitud(
+            @UsuarioActual Long usuarioId,
             @Valid @RequestBody EnviarSolicitudAmistadRequest request
     ) {
         SolicitudAmistadResponse response = agregarAmigoPort.enviarSolicitud(
-                request.getSolicitanteId(),
+                usuarioId,
                 request.getEmailDestinatario()
         );
         return ResponseEntity.status(201).body(response);
@@ -36,34 +36,26 @@ public class AgregarAmigoController {
 
     @PostMapping("/{solicitudId}/aceptar")
     public ResponseEntity<SolicitudAmistadResponse> aceptarSolicitud(
-            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId,
-            @Valid @RequestBody ResponderSolicitudAmistadRequest request
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId
     ) {
-        SolicitudAmistadResponse response = agregarAmigoPort.aceptarSolicitud(
-                solicitudId,
-                request.getDestinatarioId()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(agregarAmigoPort.aceptarSolicitud(solicitudId, usuarioId));
     }
 
     @PostMapping("/{solicitudId}/rechazar")
     public ResponseEntity<SolicitudAmistadResponse> rechazarSolicitud(
-            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId,
-            @Valid @RequestBody ResponderSolicitudAmistadRequest request
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId
     ) {
-        SolicitudAmistadResponse response = agregarAmigoPort.rechazarSolicitud(
-                solicitudId,
-                request.getDestinatarioId()
-        );
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(agregarAmigoPort.rechazarSolicitud(solicitudId, usuarioId));
     }
 
     @DeleteMapping("/{solicitudId}")
     public ResponseEntity<Void> cancelarSolicitud(
-            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId,
-            @RequestParam @Positive(message = "El ID del solicitante debe ser un número positivo.") Long solicitanteId
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID de la solicitud debe ser un número positivo.") Long solicitudId
     ) {
-        agregarAmigoPort.cancelarSolicitud(solicitudId, solicitanteId);
+        agregarAmigoPort.cancelarSolicitud(solicitudId, usuarioId);
         return ResponseEntity.noContent().build();
     }
 }

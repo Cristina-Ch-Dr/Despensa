@@ -1,10 +1,11 @@
 package com.pabei.Despensa.infrastructure.controllers;
 
+import com.pabei.Despensa.domain.dto.AuthResponse;
 import com.pabei.Despensa.domain.dto.LoginRequest;
 import com.pabei.Despensa.domain.dto.RegistroRequest;
-import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.ports.LoginPort;
 import com.pabei.Despensa.domain.ports.RegistroPort;
+import com.pabei.Despensa.infrastructure.security.JwtTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,16 +20,17 @@ public class AuthController {
 
     private final RegistroPort registroPort;
     private final LoginPort loginPort;
+    private final JwtTokenService jwtTokenService;
 
     @PostMapping("/register")
-    public ResponseEntity<UsuarioResponse> register(@RequestBody RegistroRequest request) {
-        UsuarioResponse response = registroPort.registrar(request);
+    public ResponseEntity<AuthResponse> register(@RequestBody RegistroRequest request) {
+        AuthResponse response = jwtTokenService.emitirToken(registroPort.registrar(request));
         return ResponseEntity.status(201).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponse> login(@RequestBody LoginRequest request) {
-        UsuarioResponse response = loginPort.login(request);
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+        AuthResponse response = jwtTokenService.emitirToken(loginPort.login(request));
         return ResponseEntity.ok(response);
     }
 }

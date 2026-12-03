@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { authGuard, invitadoGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
 	{
 		path: 'app',
+		canMatch: [authGuard],
 		loadComponent: () => import('./core/layout/app-layout/app-layout').then((module) => module.AppLayout),
 		children: [
 			{
@@ -26,10 +28,12 @@ export const routes: Routes = [
 	},
 	{
 		path: 'login',
+		canMatch: [invitadoGuard],
 		loadComponent: () => import('./features/auth/login/login').then((module) => module.Login),
 	},
 	{
 		path: 'register',
+		canMatch: [invitadoGuard],
 		loadComponent: () => import('./features/auth/register/register').then((module) => module.Register),
 	},
 	{ path: '', pathMatch: 'full', redirectTo: 'login' },

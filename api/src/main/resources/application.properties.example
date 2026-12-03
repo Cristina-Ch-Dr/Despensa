@@ -1,0 +1,17 @@
+# Plantilla de configuración. Copia este fichero como application.properties (no se versiona)
+# y rellena los valores de tu entorno.
+
+spring.application.name=Despensa
+
+# --- Base de datos ---
+spring.datasource.url=jdbc:postgresql://localhost:5432/despensa
+spring.datasource.username=CAMBIAR
+spring.datasource.password=CAMBIAR
+spring.jpa.hibernate.ddl-auto=update
+
+# --- Autenticación JWT ---
+# Clave para firmar los tokens (HS256). Mínimo 32 caracteres, aleatoria y secreta.
+# Puedes generar una con:  openssl rand -base64 48
+despensa.jwt.secret=${DESPENSA_JWT_SECRET}
+# Duración de la sesión (formatos: 30d, 12h, 90m...). Por defecto 30 días.
+despensa.jwt.expiration=30d

@@ -1,7 +1,6 @@
 package com.pabei.Despensa.infrastructure.controllers;
 
 import com.pabei.Despensa.domain.dto.EnviarSolicitudAmistadRequest;
-import com.pabei.Despensa.domain.dto.ResponderSolicitudAmistadRequest;
 import com.pabei.Despensa.domain.dto.SolicitudAmistadResponse;
 import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.model.EstadoSolicitudAmistad;
@@ -30,12 +29,12 @@ class AgregarAmigoControllerTest {
     @Test
     void enviarSolicitudDevuelveCreatedYDelegaAlPuerto() {
         EnviarSolicitudAmistadRequest request =
-                new EnviarSolicitudAmistadRequest(1L, "bea@example.com");
+                new EnviarSolicitudAmistadRequest("bea@example.com");
         SolicitudAmistadResponse response =
                 solicitudResponse(EstadoSolicitudAmistad.PENDIENTE);
         when(agregarAmigoPort.enviarSolicitud(1L, "bea@example.com")).thenReturn(response);
 
-        ResponseEntity<SolicitudAmistadResponse> result = controller.enviarSolicitud(request);
+        ResponseEntity<SolicitudAmistadResponse> result = controller.enviarSolicitud(1L, request);
 
         assertEquals(HttpStatus.CREATED, result.getStatusCode());
         assertEquals(response, result.getBody());
@@ -44,12 +43,11 @@ class AgregarAmigoControllerTest {
 
     @Test
     void aceptarSolicitudDevuelveOkYDelegaAlPuerto() {
-        ResponderSolicitudAmistadRequest request = new ResponderSolicitudAmistadRequest(2L);
         SolicitudAmistadResponse response =
                 solicitudResponse(EstadoSolicitudAmistad.ACEPTADA);
         when(agregarAmigoPort.aceptarSolicitud(10L, 2L)).thenReturn(response);
 
-        ResponseEntity<SolicitudAmistadResponse> result = controller.aceptarSolicitud(10L, request);
+        ResponseEntity<SolicitudAmistadResponse> result = controller.aceptarSolicitud(2L, 10L);
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(response, result.getBody());
@@ -58,12 +56,11 @@ class AgregarAmigoControllerTest {
 
     @Test
     void rechazarSolicitudDevuelveOkYDelegaAlPuerto() {
-        ResponderSolicitudAmistadRequest request = new ResponderSolicitudAmistadRequest(2L);
         SolicitudAmistadResponse response =
                 solicitudResponse(EstadoSolicitudAmistad.RECHAZADA);
         when(agregarAmigoPort.rechazarSolicitud(10L, 2L)).thenReturn(response);
 
-        ResponseEntity<SolicitudAmistadResponse> result = controller.rechazarSolicitud(10L, request);
+        ResponseEntity<SolicitudAmistadResponse> result = controller.rechazarSolicitud(2L, 10L);
 
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertEquals(response, result.getBody());
@@ -72,7 +69,7 @@ class AgregarAmigoControllerTest {
 
     @Test
     void cancelarSolicitudDevuelveNoContentYDelegaAlPuerto() {
-        ResponseEntity<Void> result = controller.cancelarSolicitud(10L, 1L);
+        ResponseEntity<Void> result = controller.cancelarSolicitud(1L, 10L);
 
         assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
         verify(agregarAmigoPort).cancelarSolicitud(10L, 1L);

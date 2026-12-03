@@ -5,7 +5,7 @@ import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.model.DireccionSolicitudAmistad;
 import com.pabei.Despensa.domain.model.EstadoSolicitudAmistad;
 import com.pabei.Despensa.domain.ports.AgregarAmigoPort;
-import jakarta.validation.constraints.Positive;
+import com.pabei.Despensa.infrastructure.security.UsuarioActual;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,15 +22,13 @@ public class AmigosController {
     private final AgregarAmigoPort agregarAmigoPort;
 
     @GetMapping
-    public List<UsuarioResponse> listarAmigos(
-            @RequestParam @Positive(message = "El ID del usuario debe ser un número positivo.") Long usuarioId
-    ) {
+    public List<UsuarioResponse> listarAmigos(@UsuarioActual Long usuarioId) {
         return agregarAmigoPort.listarAmigos(usuarioId);
     }
 
     @GetMapping("/solicitudes")
     public List<SolicitudAmistadResponse> listarSolicitudes(
-            @RequestParam @Positive(message = "El ID del usuario debe ser un número positivo.") Long usuarioId,
+            @UsuarioActual Long usuarioId,
             @RequestParam(defaultValue = "PENDIENTE") EstadoSolicitudAmistad estado,
             @RequestParam DireccionSolicitudAmistad direccion
     ) {

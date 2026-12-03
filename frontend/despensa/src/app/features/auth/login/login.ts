@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -14,7 +14,11 @@ export class Login {
 
   protected readonly showPassword = signal(false);
   protected readonly isSubmitting = signal(false);
-  protected readonly errorMessage = signal('');
+  protected readonly errorMessage = signal(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('sesion') === 'caducada'
+      ? 'Tu sesión ha caducado. Vuelve a iniciar sesión.'
+      : '',
+  );
 
   protected togglePassword(): void {
     this.showPassword.update((visible) => !visible);
