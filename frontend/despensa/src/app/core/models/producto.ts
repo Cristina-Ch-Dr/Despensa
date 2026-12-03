@@ -1,17 +1,17 @@
-import { ListaResumen } from "./lista";
+import { UsuarioResumen } from "./usuario";
 
+export type UnidadMedida = "UNIDADES" | "KG" | "G" | "L" | "ML" | "PAQUETES";
+
+// Producto apuntado en una lista de la compra (pertenece a una sola lista)
 export interface ProductoDto {
     productoId: number;
     nombre: string;
-    descripcion?: string;
-    precio?: number;
-    categoria?: string;
-    fechaCreacion: string;
-    listas?: ListaResumen[]; // resumen de listas que contienen el producto
-}
-
-export interface ProductoResumen {
-    productoId: number;
-    nombre: string;
-    precio?: number;
+    cantidad?: number;
+    unidad?: UnidadMedida;
+    nota?: string;
+    comprado: boolean;
+    creadoPor: UsuarioResumen;
+    compradoPor?: UsuarioResumen; // solo si está comprado
+    fechaCreacion: string;        // ISO datetime
+    fechaCompra?: string;         // ISO datetime, solo si está comprado
 }

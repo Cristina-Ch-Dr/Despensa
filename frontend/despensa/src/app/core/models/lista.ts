@@ -1,5 +1,5 @@
 import { GrupoResumen } from "./grupo";
-import { ProductoResumen } from "./producto";
+import { ProductoDto } from "./producto";
 
 export interface ListaDto {
     listaId: number;
@@ -7,7 +7,7 @@ export interface ListaDto {
     descripcion?: string;
     fechaCreacion: string;
     grupo?: GrupoResumen;        // referencia al grupo (resumen)
-    productos?: ProductoResumen[]; // productos en la lista
+    productos?: ProductoDto[];   // pendientes primero, luego los comprados
 }
 
 export interface ListaResumen {
