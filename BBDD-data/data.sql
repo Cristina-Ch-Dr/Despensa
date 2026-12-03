@@ -2,11 +2,10 @@
 -- Este script se ejecutará automáticamente al iniciar la aplicación
 
 -- Limpiar tablas (comentar si no quieres perder datos)
--- DELETE FROM lista_producto;
+-- DELETE FROM producto;
 -- DELETE FROM usuario_grupo;
 -- DELETE FROM usuario_amigo;
 -- DELETE FROM lista;
--- DELETE FROM producto;
 -- DELETE FROM grupo;
 -- DELETE FROM usuario;
 
@@ -23,19 +22,6 @@ INSERT INTO grupo (grupo_id, nombre, descripcion, fecha_creacion) VALUES
 (1, 'Casa', 'Grupo para la compra de la casa', NOW()),
 (2, 'Oficina', 'Grupo para la compra de la oficina', NOW()),
 (3, 'Viaje', 'Grupo para el viaje de verano', NOW());
-
--- Insertar Productos
-INSERT INTO producto (producto_id, nombre, descripcion, precio, categoria, fecha_creacion) VALUES
-(1, 'Leche', 'Leche desnatada 1L', 0.95, 'Lácteos', NOW()),
-(2, 'Pan integral', 'Pan integral de 600g', 1.50, 'Panadería', NOW()),
-(3, 'Tomates', 'Tomates frescos de rama', 2.30, 'Verduras', NOW()),
-(4, 'Pollo', 'Pechuga de pollo 500g', 4.50, 'Carnes', NOW()),
-(5, 'Arroz', 'Arroz integral 1kg', 2.10, 'Legumbres', NOW()),
-(6, 'Aceite de oliva', 'Aceite de oliva virgen extra 500ml', 5.90, 'Aceites', NOW()),
-(7, 'Papel higiénico', 'Rollo de papel higiénico pack 12', 3.20, 'Limpieza', NOW()),
-(8, 'Detergente', 'Detergente para ropa 1,5L', 2.80, 'Limpieza', NOW()),
-(9, 'Manzanas', 'Manzanas rojas por kg', 1.80, 'Frutas', NOW()),
-(10, 'Queso', 'Queso manchego 250g', 3.50, 'Lácteos', NOW());
 
 -- Insertar Listas
 INSERT INTO lista (lista_id, nombre, descripcion, grupo_id, fecha_creacion) VALUES
@@ -59,15 +45,34 @@ INSERT INTO usuario_amigo (usuario_id, amigo_id) VALUES
 (3, 1), (3, 2),
 (4, 1);
 
--- Insertar relaciones Lista-Producto (lista_producto)
-INSERT INTO lista_producto (lista_id, producto_id) VALUES
--- Lista 1: Compra semanal
-(1, 1), (1, 2), (1, 3), (1, 4), (1, 5),
+-- Insertar Productos de cada lista
+-- creado_por_id y comprado_por_id son siempre miembros del grupo de la lista.
+-- Los comprados llevan quién y cuándo; los pendientes, NULL en ambos.
+INSERT INTO producto (producto_id, lista_id, nombre, cantidad, unidad, nota, comprado, creado_por_id, comprado_por_id, fecha_creacion, fecha_compra) VALUES
+-- Lista 1: Compra semanal (grupo Casa: Juan, María, Carlos)
+(1, 1, 'Leche', 6, 'L', 'Desnatada', FALSE, 1, NULL, NOW(), NULL),
+(2, 1, 'Pan integral', 1, 'UNIDADES', NULL, TRUE, 2, 1, NOW(), NOW()),
+(3, 1, 'Tomates', 1.5, 'KG', 'De rama', FALSE, 3, NULL, NOW(), NULL),
+(4, 1, 'Pechuga de pollo', 500, 'G', NULL, FALSE, 2, NULL, NOW(), NULL),
+(5, 1, 'Arroz', 1, 'PAQUETES', 'Integral', TRUE, 1, 3, NOW(), NOW()),
 -- Lista 2: Desayuno
-(2, 1), (2, 2), (2, 9), (2, 10),
+(6, 2, 'Café molido', 2, 'PAQUETES', NULL, FALSE, 2, NULL, NOW(), NULL),
+(7, 2, 'Manzanas', 1, 'KG', NULL, FALSE, 3, NULL, NOW(), NULL),
+(8, 2, 'Queso manchego', 250, 'G', 'Semicurado', TRUE, 1, 2, NOW(), NOW()),
 -- Lista 3: Limpieza
-(3, 7), (3, 8),
--- Lista 4: Material de oficina
-(4, 8),
--- Lista 5: Comida de viaje
-(5, 2), (5, 9), (5, 10), (5, 6);
+(9, 3, 'Papel higiénico', 1, 'PAQUETES', 'Pack de 12', FALSE, 1, NULL, NOW(), NULL),
+(10, 3, 'Detergente', 1.5, 'L', NULL, FALSE, 2, NULL, NOW(), NULL),
+-- Lista 4: Material de oficina (grupo Oficina: Juan, María)
+(11, 4, 'Folios A4', 2, 'PAQUETES', NULL, FALSE, 1, NULL, NOW(), NULL),
+(12, 4, 'Bolígrafos azules', NULL, NULL, 'Los de punta fina', TRUE, 2, 2, NOW(), NOW()),
+-- Lista 5: Comida de viaje (grupo Viaje: Juan, Ana)
+(13, 5, 'Agua', 6, 'L', NULL, FALSE, 4, NULL, NOW(), NULL),
+(14, 5, 'Bocadillos', 4, 'UNIDADES', NULL, FALSE, 1, NULL, NOW(), NULL),
+(15, 5, 'Fruta', NULL, NULL, 'La que haya de temporada', FALSE, 4, NULL, NOW(), NULL);
+
+-- Ajustar las secuencias de los id: los INSERT con id explícito no las avanzan,
+-- y sin esto el primer usuario, grupo, lista o producto creado desde la app chocaría con el id 1.
+SELECT setval(pg_get_serial_sequence('usuario', 'usuario_id'), (SELECT MAX(usuario_id) FROM usuario));
+SELECT setval(pg_get_serial_sequence('grupo', 'grupo_id'), (SELECT MAX(grupo_id) FROM grupo));
+SELECT setval(pg_get_serial_sequence('lista', 'lista_id'), (SELECT MAX(lista_id) FROM lista));
+SELECT setval(pg_get_serial_sequence('producto', 'producto_id'), (SELECT MAX(producto_id) FROM producto));
