@@ -4,6 +4,7 @@ import com.pabei.Despensa.domain.dto.SolicitudAmistadResponse;
 import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
+import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.UsuarioNoEncontradoException;
 import com.pabei.Despensa.domain.model.DireccionSolicitudAmistad;
@@ -102,7 +103,7 @@ public class AgregarAmigoService implements AgregarAmigoPort {
         SolicitudAmistad solicitud = solicitudAmistadRepository.findById(solicitudId)
                 .orElseThrow(() -> new SolicitudAmistadNoEncontradaException(solicitudId));
         if (!solicitanteId.equals(solicitud.getSolicitante().getUsuarioId())) {
-            throw new SolicitudAmistadInvalidaException("Solo el solicitante puede cancelar la solicitud.");
+            throw new SolicitudAmistadNoAutorizadaException("Solo el solicitante puede cancelar la solicitud.");
         }
         if (solicitud.getEstado() != EstadoSolicitudAmistad.PENDIENTE) {
             throw new SolicitudAmistadConflictoException("Solo se pueden cancelar solicitudes pendientes.");
@@ -119,7 +120,7 @@ public class AgregarAmigoService implements AgregarAmigoPort {
         SolicitudAmistad solicitud = buscarSolicitud(solicitudId);
 
         if (!destinatarioId.equals(solicitud.getDestinatario().getUsuarioId())) {
-            throw new SolicitudAmistadInvalidaException("Solo el destinatario puede responder a la solicitud.");
+            throw new SolicitudAmistadNoAutorizadaException("Solo el destinatario puede responder a la solicitud.");
         }
         if (solicitud.getEstado() != EstadoSolicitudAmistad.PENDIENTE) {
             throw new SolicitudAmistadConflictoException("La solicitud ya fue respondida.");

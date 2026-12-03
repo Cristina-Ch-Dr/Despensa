@@ -6,6 +6,7 @@ import com.pabei.Despensa.domain.dto.RegistroRequest;
 import com.pabei.Despensa.domain.ports.LoginPort;
 import com.pabei.Despensa.domain.ports.RegistroPort;
 import com.pabei.Despensa.infrastructure.security.JwtTokenService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,13 +24,13 @@ public class AuthController {
     private final JwtTokenService jwtTokenService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody RegistroRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegistroRequest request) {
         AuthResponse response = jwtTokenService.emitirToken(registroPort.registrar(request));
         return ResponseEntity.status(201).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = jwtTokenService.emitirToken(loginPort.login(request));
         return ResponseEntity.ok(response);
     }

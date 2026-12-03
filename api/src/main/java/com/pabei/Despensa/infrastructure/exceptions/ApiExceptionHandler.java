@@ -4,6 +4,7 @@ import com.pabei.Despensa.domain.exceptions.ContrasenasNoCoincidentesException;
 import com.pabei.Despensa.domain.exceptions.CredencialesInvalidasException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
+import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.UsuarioNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.UsuarioYaExisteException;
@@ -110,6 +111,14 @@ public class ApiExceptionHandler {
             HttpServletRequest request
     ) {
         return crearProblema(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(SolicitudAmistadNoAutorizadaException.class)
+    public ProblemDetail manejarNoAutorizado(
+            SolicitudAmistadNoAutorizadaException exception,
+            HttpServletRequest request
+    ) {
+        return crearProblema(HttpStatus.FORBIDDEN, exception.getMessage(), request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
