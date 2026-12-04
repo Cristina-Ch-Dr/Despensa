@@ -1,12 +1,24 @@
-import { ListaResumen } from "./lista";
-import { UsuarioResumen } from "./usuario";
+/** Miembro de un grupo tal y como lo devuelve /api/grupos. */
+export interface MiembroGrupo {
+    usuarioId: number;
+    nombre: string;
+    apellidos: string;
+    email: string;
+}
 
-export interface GrupoDto {
+/** Respuesta de GET y POST /api/grupos. */
+export interface GrupoResponse {
     grupoId: number;
     nombre: string;
-    descripcion?: string;
-    miembros?: UsuarioResumen[];
-    listas?: ListaResumen[];     // resumen de listas
+    descripcion: string | null;
+    fechaCreacion: string; // ISO datetime
+    miembros: MiembroGrupo[];   // ordenados por nombre
+    numeroListas: number;
+}
+
+export interface CrearGrupoRequest {
+    nombre: string;
+    descripcion: string | null;
 }
 
 export interface GrupoResumen {

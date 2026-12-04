@@ -1,1 +1,106 @@
-<p>grupos works!</p>
+<section class="groups-page" aria-labelledby="groups-title">
+	<header class="groups-page__header">
+		<div>
+			<p class="eyebrow">Compartid la despensa</p>
+			<h1 id="groups-title">Grupos</h1>
+			<p class="page-intro">Cada grupo reúne a las personas con las que hacéis la compra y sus listas.</p>
+		</div>
+		@if (!mostrarFormulario()) {
+		<button #nuevoGrupoButton class="button-primary new-group-button" type="button"
+			(click)="abrirFormulario()">
+			<span aria-hidden="true">+</span> Nuevo grupo
+		</button>
+		}
+	</header>
+
+	@if (mostrarFormulario()) {
+	<section id="new-group-card" class="groups-card new-group" aria-labelledby="new-group-title">
+		<div>
+			<p class="card-eyebrow">Empieza algo nuevo</p>
+			<h2 id="new-group-title">Crear un grupo</h2>
+			<p class="feature-note">Entrarás como miembro. Más adelante podrás invitar a tus amigos.</p>
+		</div>
+		<form (submit)="crearGrupo($event)" novalidate>
+			<div class="form-field">
+				<label class="form-label" for="nombre">Nombre</label>
+				<input #nombreInput class="form-control" id="nombre" name="nombre" type="text" maxlength="50"
+					placeholder="Casa, Piso compartido, Viaje..." autocomplete="off" required
+					[disabled]="isCreating()" [attr.aria-invalid]="createError() ? true : null"
+					aria-describedby="create-error" />
+			</div>
+			<div class="form-field">
+				<label class="form-label" for="descripcion">
+					Descripción <span class="optional">(opcional)</span>
+				</label>
+				<textarea class="form-control" id="descripcion" name="descripcion" rows="2" maxlength="255"
+					placeholder="¿Para qué es este grupo?" [disabled]="isCreating()"></textarea>
+			</div>
+			<p id="create-error" class="message message--error" aria-live="polite">{{ createError() }}</p>
+			<div class="form-actions">
+				<button class="button-secondary" type="button" [disabled]="isCreating()"
+					(click)="cerrarFormulario()">Cancelar</button>
+				<button class="button-primary" type="submit" [disabled]="isCreating()">
+					{{ isCreating() ? 'Creando...' : 'Crear grupo' }}
+				</button>
+			</div>
+		</form>
+	</section>
+	}
+
+	<p class="message message--success create-success" role="status">{{ createSuccess() }}</p>
+
+	<section class="groups-section" aria-labelledby="groups-list-title">
+		<div class="section-heading">
+			<div>
+				<p class="card-eyebrow">Donde participas</p>
+				<h2 id="groups-list-title">Mis grupos</h2>
+			</div>
+			<span class="count-badge" [attr.aria-label]="plural(grupos().length, 'grupo', 'grupos')">
+				{{ grupos().length }}
+			</span>
+		</div>
+
+		@if (isLoading()) {
+		<p class="empty-state" role="status">Cargando grupos...</p>
+		} @else if (loadError()) {
+		<div class="error-state" role="alert">
+			<p>{{ loadError() }}</p>
+			<button class="button-secondary" type="button" (click)="cargarGrupos()">Reintentar</button>
+		</div>
+		} @else if (grupos().length === 0) {
+		<div class="empty-state empty-groups">
+			<p>Todavía no perteneces a ningún grupo. Crea el primero para empezar a compartir listas.</p>
+			@if (!mostrarFormulario()) {
+			<button class="button-secondary" type="button" (click)="abrirFormulario()">Crear mi primer grupo</button>
+			}
+		</div>
+		} @else {
+		<ul class="groups-list">
+			@for (grupo of grupos(); track grupo.grupoId) {
+			<li class="group-card">
+				<h3>{{ grupo.nombre }}</h3>
+				@if (grupo.descripcion) {
+				<p class="group-card__description">{{ grupo.descripcion }}</p>
+				} @else {
+				<p class="group-card__description group-card__description--empty">Sin descripción</p>
+				}
+				<div class="group-card__footer">
+					<span class="avatars" [attr.aria-label]="'Miembros: ' + nombresMiembros(grupo)" role="img">
+						@for (miembro of grupo.miembros.slice(0, maxAvatares); track miembro.usuarioId) {
+						<span class="avatar" [title]="miembro.nombre + ' ' + miembro.apellidos">{{ iniciales(miembro) }}</span>
+						}
+						@if (grupo.miembros.length > maxAvatares) {
+						<span class="avatar avatar--more">+{{ grupo.miembros.length - maxAvatares }}</span>
+						}
+					</span>
+					<span class="group-card__stats">
+						{{ plural(grupo.miembros.length, 'miembro', 'miembros') }} ·
+						{{ plural(grupo.numeroListas, 'lista', 'listas') }}
+					</span>
+				</div>
+			</li>
+			}
+		</ul>
+		}
+	</section>
+</section>
