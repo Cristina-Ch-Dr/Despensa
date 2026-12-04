@@ -2,6 +2,7 @@ package com.pabei.Despensa.infrastructure.exceptions;
 
 import com.pabei.Despensa.domain.exceptions.ContrasenasNoCoincidentesException;
 import com.pabei.Despensa.domain.exceptions.CredencialesInvalidasException;
+import com.pabei.Despensa.domain.exceptions.GrupoConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
@@ -40,7 +41,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
             UsuarioYaExisteException.class,
-            SolicitudAmistadConflictoException.class
+            SolicitudAmistadConflictoException.class,
+            GrupoConflictoException.class
     })
     public ProblemDetail manejarConflicto(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.CONFLICT, exception.getMessage(), request);

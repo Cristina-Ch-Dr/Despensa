@@ -31,6 +31,12 @@ public class Grupo {
     @OneToMany(mappedBy = "grupo", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Lista> listas = new HashSet<>();
 
+    /** Usuario es el lado propietario de usuario_grupo: hay que actualizar ambos lados. */
+    public void agregarMiembro(Usuario usuario) {
+        usuarios.add(usuario);
+        usuario.getGrupos().add(this);
+    }
+
     public void agregarLista(Lista lista) {
         listas.add(lista);
         lista.setGrupo(this);
