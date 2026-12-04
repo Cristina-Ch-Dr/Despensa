@@ -21,7 +21,7 @@ public class LoginService implements LoginPort {
 
     @Override
     public UsuarioResponse login(LoginRequest request) {
-        Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
+        Usuario usuario = usuarioRepository.findByEmail(Usuario.normalizarEmail(request.getEmail()))
                 .orElseThrow(CredencialesInvalidasException::new);
 
         if (!passwordEncoder.matches(request.getPassword(), usuario.getPassword())) {

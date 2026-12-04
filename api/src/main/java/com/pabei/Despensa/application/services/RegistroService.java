@@ -8,6 +8,7 @@ import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.ports.RegistroPort;
 import com.pabei.Despensa.domain.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,18 +23,29 @@ public class RegistroService implements RegistroPort {
 
     @Override
     public UsuarioResponse registrar(RegistroRequest request) {
-        validarEmailNoExiste(request.getEmail());
+        String email = Usuario.normalizarEmail(request.getEmail());
+        validarEmailNoExiste(email);
 
         Usuario usuario = crearUsuario(request);
-        Usuario usuarioGuardado = usuarioRepository.save(usuario);
-
-        return mapearAResponse(usuarioGuardado);
+        return mapearAResponse(guardar(usuario, email));
     }
 
     private void validarEmailNoExiste(String email) {
-        usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+        if (usuarioRepository.existsByEmail(email)) {
             throw new UsuarioYaExisteException(email);
-        });
+        }
+    }
+
+    /**
+     * La comprobación previa no basta si dos registros con el mismo email llegan a la vez: en ese caso
+     * es la restricción única de la base de datos la que lo impide, y se responde igual que si ya existiera.
+     */
+    private Usuario guardar(Usuario usuario, String email) {
+        try {
+            return usuarioRepository.saveAndFlush(usuario);
+        } catch (DataIntegrityViolationException exception) {
+            throw new UsuarioYaExisteException(email);
+        }
     }
 
     private Usuario crearUsuario(RegistroRequest request) {

@@ -54,7 +54,7 @@ public class AgregarAmigoService implements AgregarAmigoPort {
     @Override
     public SolicitudAmistadResponse enviarSolicitud(Long solicitanteId, String emailDestinatario) {
         Usuario solicitante = buscarUsuarioPorId(solicitanteId);
-        Usuario destinatario = usuarioRepository.findByEmail(emailDestinatario)
+        Usuario destinatario = usuarioRepository.findByEmail(Usuario.normalizarEmail(emailDestinatario))
                 .orElseThrow(() -> new UsuarioNoEncontradoException(emailDestinatario));
 
         if (solicitanteId.equals(destinatario.getUsuarioId())) {
