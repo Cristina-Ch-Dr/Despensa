@@ -3,6 +3,10 @@ package com.pabei.Despensa.infrastructure.exceptions;
 import com.pabei.Despensa.domain.exceptions.ContrasenasNoCoincidentesException;
 import com.pabei.Despensa.domain.exceptions.CredencialesInvalidasException;
 import com.pabei.Despensa.domain.exceptions.GrupoConflictoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoEncontradoException;
+import com.pabei.Despensa.domain.exceptions.InvitacionGrupoInvalidaException;
+import com.pabei.Despensa.domain.exceptions.InvitacionGrupoNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
@@ -33,7 +37,9 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
             UsuarioNoEncontradoException.class,
-            SolicitudAmistadNoEncontradaException.class
+            SolicitudAmistadNoEncontradaException.class,
+            GrupoNoEncontradoException.class,
+            InvitacionGrupoNoEncontradaException.class
     })
     public ProblemDetail manejarNoEncontrado(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.NOT_FOUND, exception.getMessage(), request);
@@ -51,6 +57,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler({
             SolicitudAmistadInvalidaException.class,
             ContrasenasNoCoincidentesException.class,
+            InvitacionGrupoInvalidaException.class,
             HttpMessageNotReadableException.class,
             MethodArgumentTypeMismatchException.class,
             ConstraintViolationException.class
@@ -58,6 +65,7 @@ public class ApiExceptionHandler {
     public ProblemDetail manejarPeticionInvalida(Exception exception, HttpServletRequest request) {
         String detalle = exception instanceof SolicitudAmistadInvalidaException
                 || exception instanceof ContrasenasNoCoincidentesException
+                || exception instanceof InvitacionGrupoInvalidaException
                 ? exception.getMessage()
                 : "La petición contiene datos ausentes o con formato inválido.";
         return crearProblema(HttpStatus.BAD_REQUEST, detalle, request);
@@ -76,7 +84,11 @@ public class ApiExceptionHandler {
         List<Map<String, String>> errores = new ArrayList<>();
         exception.getParameterValidationResults().forEach(resultado ->
                 resultado.getResolvableErrors().forEach(error -> errores.add(Map.of(
-                        "campo", resultado.getMethodParameter().getParameterName() == null
+                        // Un @Valid @RequestBody validado junto a un @PathVariable llega aquí con errores
+                        // de campo: se informa del campo concreto y no del nombre del parámetro.
+                        "campo", error instanceof FieldError errorDeCampo
+                                ? errorDeCampo.getField()
+                                : resultado.getMethodParameter().getParameterName() == null
                                 ? "parámetro"
                                 : resultado.getMethodParameter().getParameterName(),
                         "mensaje", error.getDefaultMessage() == null
@@ -115,9 +127,12 @@ public class ApiExceptionHandler {
         return crearProblema(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(SolicitudAmistadNoAutorizadaException.class)
+    @ExceptionHandler({
+            SolicitudAmistadNoAutorizadaException.class,
+            GrupoNoAutorizadoException.class
+    })
     public ProblemDetail manejarNoAutorizado(
-            SolicitudAmistadNoAutorizadaException exception,
+            RuntimeException exception,
             HttpServletRequest request
     ) {
         return crearProblema(HttpStatus.FORBIDDEN, exception.getMessage(), request);
