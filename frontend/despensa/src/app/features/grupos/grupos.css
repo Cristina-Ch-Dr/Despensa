@@ -111,8 +111,8 @@ textarea.form-control {
 	padding: .5rem 1rem;
 }
 
-/* Región viva siempre presente para que el lector de pantalla anuncie el mensaje al crearse. */
-.create-success:not(:empty) {
+/* Región viva siempre presente para que el lector de pantalla anuncie el resultado de cada acción. */
+.page-success:not(:empty) {
 	margin: 1rem 0 .25rem;
 }
 
@@ -230,6 +230,19 @@ textarea.form-control {
 .group-card__stats {
 	color: var(--muted);
 	font-size: .8rem;
+}
+
+.invite-button {
+	font-size: .85rem;
+	gap: .4rem;
+	min-height: 2.75rem;
+	padding: .45rem .9rem;
+	width: 100%;
+}
+
+.invite-button span {
+	font-size: 1.05rem;
+	line-height: 1;
 }
 
 @media (max-width: 760px) {

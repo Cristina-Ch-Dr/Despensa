@@ -18,7 +18,7 @@
 		<div>
 			<p class="card-eyebrow">Empieza algo nuevo</p>
 			<h2 id="new-group-title">Crear un grupo</h2>
-			<p class="feature-note">Entrarás como miembro. Más adelante podrás invitar a tus amigos.</p>
+			<p class="feature-note">Entrarás como miembro y después podrás invitar a tus amigos.</p>
 		</div>
 		<form (submit)="crearGrupo($event)" novalidate>
 			<div class="form-field">
@@ -47,7 +47,9 @@
 	</section>
 	}
 
-	<p class="message message--success create-success" role="status">{{ createSuccess() }}</p>
+	<p class="message message--success page-success" role="status">{{ successMessage() }}</p>
+
+	<app-invitaciones-recibidas (respondida)="invitacionRespondida($event)" />
 
 	<section class="groups-section" aria-labelledby="groups-list-title">
 		<div class="section-heading">
@@ -98,9 +100,17 @@
 						{{ plural(grupo.numeroListas, 'lista', 'listas') }}
 					</span>
 				</div>
+				<button class="button-secondary invite-button" type="button"
+					[attr.aria-label]="'Invitar amigos a ' + grupo.nombre" (click)="abrirInvitarAmigos(grupo, $event)">
+					<span aria-hidden="true">+</span> Invitar amigos
+				</button>
 			</li>
 			}
 		</ul>
 		}
 	</section>
+
+	@if (grupoInvitando(); as grupo) {
+	<app-invitar-amigos [grupo]="grupo" (invitados)="amigosInvitados($event)" (cerrado)="cerrarInvitarAmigos()" />
+	}
 </section>

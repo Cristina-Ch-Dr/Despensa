@@ -1,0 +1,72 @@
+<dialog #dialog class="invite-dialog" aria-labelledby="invite-title" aria-describedby="invite-note"
+	(close)="cerrado.emit()" (cancel)="alCancelar($event)" (click)="alPulsarFondo($event)">
+	<form class="invite-dialog__form" (submit)="guardar($event)" novalidate>
+		<header class="invite-dialog__header">
+			<div>
+				<p class="card-eyebrow invite-dialog__group">{{ grupo().nombre }}</p>
+				<h2 id="invite-title">Invitar amigos</h2>
+				<p id="invite-note" class="invite-dialog__note">
+					Les llegará una invitación y entrarán en el grupo cuando la acepten.
+				</p>
+			</div>
+			<button class="close-button" type="button" aria-label="Cerrar" [disabled]="isSaving()"
+				(click)="cerrar()">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</header>
+
+		<div class="invite-dialog__body">
+			@if (isLoading()) {
+			<p class="empty-state" role="status">Cargando amigos...</p>
+			} @else if (loadError()) {
+			<div class="error-state" role="alert">
+				<p>{{ loadError() }}</p>
+				<button class="button-secondary" type="button" (click)="cargarDatos()">Reintentar</button>
+			</div>
+			} @else if (amigos().length === 0) {
+			<div class="empty-state">
+				<p>Todavía no tienes amigos añadidos.</p>
+				<a class="invite-dialog__link" routerLink="/app/amigos/solicitudes">Enviar una solicitud de amistad</a>
+			</div>
+			} @else if (candidatos().length === 0) {
+			<p class="empty-state">Todos tus amigos ya forman parte de este grupo.</p>
+			} @else {
+			<fieldset class="friend-options">
+				<legend class="visually-hidden">Amigos que puedes invitar</legend>
+				<ul>
+					@for (candidato of candidatos(); track candidato.amigo.usuarioId) {
+					<li>
+						<label class="friend-option" [class.friend-option--invited]="candidato.invitado">
+							<input type="checkbox" [checked]="seleccionados().has(candidato.amigo.usuarioId)"
+								[disabled]="isSaving() || candidato.invitado"
+								(change)="alternar(candidato.amigo.usuarioId, $event)" />
+							<span class="friend-option__avatar" aria-hidden="true">{{ iniciales(candidato.amigo) }}</span>
+							<span class="friend-option__details">
+								<strong>{{ nombreCompleto(candidato.amigo) }}</strong>
+								<span>{{ candidato.amigo.email }}</span>
+							</span>
+							@if (candidato.invitado) {
+							<span class="friend-option__tag">Invitación enviada</span>
+							}
+						</label>
+					</li>
+					}
+				</ul>
+			</fieldset>
+			}
+		</div>
+
+		<p class="message message--error invite-dialog__error" aria-live="polite">{{ saveError() }}</p>
+
+		<footer class="invite-dialog__actions">
+			<button class="button-secondary" type="button" [disabled]="isSaving()" (click)="cerrar()">
+				{{ hayInvitables() ? 'Cancelar' : 'Cerrar' }}
+			</button>
+			@if (hayInvitables()) {
+			<button class="button-primary" type="submit" [disabled]="isSaving() || seleccionados().size === 0">
+				{{ textoBoton() }}
+			</button>
+			}
+		</footer>
+	</form>
+</dialog>

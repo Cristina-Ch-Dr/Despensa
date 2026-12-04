@@ -1,0 +1,40 @@
+@if (loadError()) {
+<div class="error-state invitations-error" role="alert">
+	<p>{{ loadError() }}</p>
+	<button class="button-secondary" type="button" (click)="cargar()">Reintentar</button>
+</div>
+} @else if (invitaciones().length > 0 || actionError()) {
+<section class="invitations" aria-labelledby="invitations-title">
+	<div class="section-heading">
+		<div>
+			<p class="card-eyebrow">Te están esperando</p>
+			<h2 id="invitations-title">Invitaciones a grupos</h2>
+		</div>
+		<span class="count-badge" [attr.aria-label]="invitaciones().length + ' invitaciones pendientes'">
+			{{ invitaciones().length }}
+		</span>
+	</div>
+
+	<p class="message message--error invitations__error" aria-live="polite">{{ actionError() }}</p>
+
+	<ul class="invitations-list">
+		@for (invitacion of invitaciones(); track invitacion.invitacionId) {
+		<li class="invitation-card">
+			<span class="invitation-card__avatar" aria-hidden="true">{{ iniciales(invitacion) }}</span>
+			<p class="invitation-card__text">
+				<strong>{{ nombreInvitante(invitacion) }}</strong> te invita a unirte a
+				<strong class="invitation-card__group">{{ invitacion.nombreGrupo }}</strong>
+			</p>
+			<div class="invitation-card__actions">
+				<button class="button-secondary" type="button" [disabled]="procesando() === invitacion.invitacionId"
+					[attr.aria-label]="'Rechazar la invitación a ' + invitacion.nombreGrupo"
+					(click)="responder(invitacion, false)">Rechazar</button>
+				<button class="button-primary" type="button" [disabled]="procesando() === invitacion.invitacionId"
+					[attr.aria-label]="'Aceptar la invitación a ' + invitacion.nombreGrupo"
+					(click)="responder(invitacion, true)">Aceptar</button>
+			</div>
+		</li>
+		}
+	</ul>
+</section>
+}

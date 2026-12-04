@@ -21,6 +21,24 @@ export interface CrearGrupoRequest {
     descripcion: string | null;
 }
 
+/** Cuerpo de POST /api/grupos/{grupoId}/invitaciones. */
+export interface InvitarAmigosRequest {
+    amigosIds: number[];
+}
+
+export type EstadoInvitacionGrupo = 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA';
+
+/** Invitación de un miembro a uno de sus amigos para unirse a un grupo. */
+export interface InvitacionGrupoResponse {
+    invitacionId: number;
+    grupoId: number;
+    nombreGrupo: string;
+    invitante: MiembroGrupo;
+    invitado: MiembroGrupo;
+    estado: EstadoInvitacionGrupo;
+    fechaCreacion: string; // ISO datetime
+}
+
 export interface GrupoResumen {
     grupoId: number;
     nombre: string;
