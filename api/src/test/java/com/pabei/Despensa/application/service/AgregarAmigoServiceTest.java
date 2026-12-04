@@ -137,6 +137,20 @@ class AgregarAmigoServiceTest {
     }
 
     @Test
+    void enviarSolicitudBuscaAlDestinatarioPorSuEmailNormalizado() {
+        Usuario solicitante = usuario(1L, "ana@example.com");
+        Usuario destinatario = usuario(2L, "bea@example.com");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(solicitante));
+        when(usuarioRepository.findByEmail("bea@example.com")).thenReturn(Optional.of(destinatario));
+        when(solicitudAmistadRepository.save(any(SolicitudAmistad.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        agregarAmigoService.enviarSolicitud(1L, " Bea@EXAMPLE.com");
+
+        verify(usuarioRepository).findByEmail("bea@example.com");
+    }
+
+    @Test
     void enviarSolicitudAUnMismoUsuarioLanzaExcepcionSinGuardar() {
         Usuario usuario = usuario(1L, "ana@example.com");
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));

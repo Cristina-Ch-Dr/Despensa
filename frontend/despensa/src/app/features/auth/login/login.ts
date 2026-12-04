@@ -29,7 +29,7 @@ export class Login {
 
     const form = event.currentTarget as HTMLFormElement;
     const formData = new FormData(form);
-    const email = String(formData.get('email') ?? '');
+    const email = String(formData.get('email') ?? '').trim().toLowerCase();
     const password = String(formData.get('password') ?? '');
 
     this.isSubmitting.set(true);

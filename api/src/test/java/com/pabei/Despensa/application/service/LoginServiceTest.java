@@ -55,6 +55,25 @@ public class LoginServiceTest {
     }
 
     @Test
+    void loginBuscaElEmailNormalizadoSinImportarMayusculasNiEspacios() {
+        // Given
+        LoginRequest request = new LoginRequest(" ANA@Example.com ", "password-plano");
+        Usuario usuario = new Usuario();
+        usuario.setUsuarioId(7L);
+        usuario.setEmail("ana@example.com");
+        usuario.setPassword("password-encriptado");
+        when(usuarioRepository.findByEmail("ana@example.com")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("password-plano", "password-encriptado")).thenReturn(true);
+
+        // When
+        UsuarioResponse response = loginService.login(request);
+
+        // Then
+        assertEquals("ana@example.com", response.getEmail());
+        verify(usuarioRepository).findByEmail("ana@example.com");
+    }
+
+    @Test
     void loginConEmailInexistenteLanzaExcepcionSinValidarPassword() {
         // Given
         LoginRequest request = new LoginRequest("ausente@example.com", "password-plano");
