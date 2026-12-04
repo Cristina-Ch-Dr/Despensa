@@ -136,7 +136,7 @@ cd frontend/despensa && npm test
 
 ### ✅ Hecho
 
-- Registro e inicio de sesión (backend, frontend y tests).
+- Registro e inicio de sesión (backend, frontend y tests). El email identifica a cada usuario: es único y no distingue mayúsculas ni espacios.
 - Layout principal con barra lateral y cabecera.
 - Amigos: enviar, aceptar, rechazar y ver solicitudes, y ver la lista de amigos.
 - Modelo de datos de grupos, listas y productos.
