@@ -1,8 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GrupoResponse } from '../../core/models/grupo';
+import { provideRouter } from '@angular/router';
+import { GrupoResponse, InvitacionGrupoResponse } from '../../core/models/grupo';
 import { Grupos } from './grupos';
+
+const carlos = { usuarioId: 3, nombre: 'Carlos', apellidos: 'Ruiz', email: 'carlos@example.com' };
 
 const casa: GrupoResponse = {
   grupoId: 1,
@@ -21,9 +24,17 @@ describe('Grupos', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    // jsdom no implementa los métodos del <dialog> modal.
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
     await TestBed.configureTestingModule({
       imports: [Grupos],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Grupos);
@@ -33,12 +44,18 @@ describe('Grupos', () => {
 
   afterEach(() => http.verify());
 
+  /** Responde a las dos peticiones con las que arranca la pantalla. */
+  function cargarPagina(grupos: GrupoResponse[], invitaciones: InvitacionGrupoResponse[] = []): void {
+    http.expectOne('/api/grupos').flush(grupos);
+    http.expectOne('/api/grupos/invitaciones').flush(invitaciones);
+  }
+
   function texto(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
   it('muestra los grupos del usuario con sus miembros y listas', async () => {
-    http.expectOne('/api/grupos').flush([casa]);
+    cargarPagina([casa]);
     await fixture.whenStable();
 
     expect(texto()).toContain('Casa');
@@ -49,7 +66,7 @@ describe('Grupos', () => {
   });
 
   it('muestra un estado vacío si el usuario no tiene grupos', async () => {
-    http.expectOne('/api/grupos').flush([]);
+    cargarPagina([]);
     await fixture.whenStable();
 
     expect(texto()).toContain('Todavía no perteneces a ningún grupo');
@@ -57,6 +74,7 @@ describe('Grupos', () => {
 
   it('muestra un error y permite reintentar si falla la carga', async () => {
     http.expectOne('/api/grupos').flush(null, { status: 500, statusText: 'Error' });
+    http.expectOne('/api/grupos/invitaciones').flush([]);
     await fixture.whenStable();
     expect(texto()).toContain('No hemos podido cargar tus grupos');
 
@@ -67,7 +85,7 @@ describe('Grupos', () => {
   });
 
   it('crea un grupo y lo añade el primero del listado', async () => {
-    http.expectOne('/api/grupos').flush([casa]);
+    cargarPagina([casa]);
     await fixture.whenStable();
 
     (fixture.nativeElement.querySelector('.new-group-button') as HTMLButtonElement).click();
@@ -88,7 +106,7 @@ describe('Grupos', () => {
   });
 
   it('no llama a la API si el nombre está vacío', async () => {
-    http.expectOne('/api/grupos').flush([]);
+    cargarPagina([]);
     await fixture.whenStable();
 
     (fixture.nativeElement.querySelector('.new-group-button') as HTMLButtonElement).click();
@@ -102,7 +120,7 @@ describe('Grupos', () => {
   });
 
   it('avisa si ya existe un grupo con ese nombre', async () => {
-    http.expectOne('/api/grupos').flush([casa]);
+    cargarPagina([casa]);
     await fixture.whenStable();
 
     (fixture.nativeElement.querySelector('.new-group-button') as HTMLButtonElement).click();
@@ -117,4 +135,61 @@ describe('Grupos', () => {
     expect(texto()).toContain('Ya tienes un grupo con ese nombre');
     expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
   });
+
+  it('invita a amigos desde la tarjeta del grupo y avisa del envío', async () => {
+    cargarPagina([casa]);
+    await fixture.whenStable();
+
+    const boton = fixture.nativeElement.querySelector('.invite-button') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-label')).toBe('Invitar amigos a Casa');
+    boton.click();
+    await fixture.whenStable();
+
+    http.expectOne('/api/amigos').flush([carlos]);
+    http.expectOne('/api/grupos/1/invitaciones').flush([]);
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('.friend-option input') as HTMLInputElement).click();
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('dialog form') as HTMLFormElement)
+      .dispatchEvent(new SubmitEvent('submit', { cancelable: true }));
+
+    const peticion = http.expectOne({ method: 'POST', url: '/api/grupos/1/invitaciones' });
+    expect(peticion.request.body).toEqual({ amigosIds: [3] });
+    peticion.flush([invitacion(9, carlos)]);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
+    expect(texto()).toContain('Invitación enviada a Carlos.');
+    expect(texto()).toContain('2 miembros');
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.invite-button'));
+  });
+
+  it('al aceptar una invitación recibida recarga los grupos', async () => {
+    const ana = casa.miembros[0];
+    cargarPagina([], [{ ...invitacion(9, carlos), invitante: ana }]);
+    await fixture.whenStable();
+    expect(texto()).toContain('Ana López te invita a unirte a Casa');
+
+    (fixture.nativeElement.querySelector('[aria-label="Aceptar la invitación a Casa"]') as HTMLButtonElement).click();
+    http.expectOne({ method: 'POST', url: '/api/grupos/invitaciones/9/aceptar' })
+      .flush({ ...invitacion(9, carlos), estado: 'ACEPTADA' });
+    http.expectOne('/api/grupos').flush([{ ...casa, miembros: [...casa.miembros, carlos] }]);
+    await fixture.whenStable();
+
+    expect(texto()).toContain('Te has unido a "Casa".');
+    expect(texto()).not.toContain('te invita a unirte');
+    expect(texto()).toContain('3 miembros');
+  });
 });
+
+function invitacion(invitacionId: number, invitado: GrupoResponse['miembros'][number]): InvitacionGrupoResponse {
+  return {
+    invitacionId,
+    grupoId: casa.grupoId,
+    nombreGrupo: casa.nombre,
+    invitante: casa.miembros[0],
+    invitado,
+    estado: 'PENDIENTE',
+    fechaCreacion: '2026-12-02T10:00:00',
+  };
+}

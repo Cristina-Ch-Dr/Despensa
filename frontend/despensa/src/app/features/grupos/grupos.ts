@@ -9,14 +9,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { GrupoResponse, MiembroGrupo } from '../../core/models/grupo';
+import { GrupoResponse, InvitacionGrupoResponse, MiembroGrupo } from '../../core/models/grupo';
 import { GruposService } from '../../core/services/grupos.service';
+import { InvitacionesRecibidas, InvitacionRespondida } from './invitaciones-recibidas/invitaciones-recibidas';
+import { InvitarAmigos } from './invitar-amigos/invitar-amigos';
 
 /** Avatares de miembros que se muestran en cada tarjeta antes de resumir el resto con "+N". */
 const MAX_AVATARES = 4;
 
 @Component({
-  imports: [],
+  imports: [InvitacionesRecibidas, InvitarAmigos],
   selector: 'app-grupos',
   styleUrl: './grupos.css',
   templateUrl: './grupos.html',
@@ -35,7 +37,11 @@ export class Grupos implements OnInit {
   protected readonly mostrarFormulario = signal(false);
   protected readonly isCreating = signal(false);
   protected readonly createError = signal('');
-  protected readonly createSuccess = signal('');
+  protected readonly successMessage = signal('');
+  /** Grupo cuyo diálogo de "Invitar amigos" está abierto. */
+  protected readonly grupoInvitando = signal<GrupoResponse | null>(null);
+  /** Botón que abrió el diálogo, para devolverle el foco al cerrarlo. */
+  private disparadorDialogo: HTMLElement | null = null;
 
   ngOnInit(): void {
     this.cargarGrupos();
@@ -58,7 +64,7 @@ export class Grupos implements OnInit {
 
   protected abrirFormulario(): void {
     this.createError.set('');
-    this.createSuccess.set('');
+    this.successMessage.set('');
     this.mostrarFormulario.set(true);
     afterNextRender(() => this.nombreInput()?.nativeElement.focus(), { injector: this.injector });
   }
@@ -77,7 +83,7 @@ export class Grupos implements OnInit {
     const descripcion = String(datos.get('descripcion') ?? '').trim();
 
     this.createError.set('');
-    this.createSuccess.set('');
+    this.successMessage.set('');
     if (!nombre) {
       this.createError.set('Ponle un nombre al grupo.');
       this.nombreInput()?.nativeElement.focus();
@@ -92,13 +98,43 @@ export class Grupos implements OnInit {
         this.grupos.update((grupos) => [grupo, ...grupos]);
         form.reset();
         this.cerrarFormulario();
-        this.createSuccess.set(`Grupo "${grupo.nombre}" creado.`);
+        this.successMessage.set(`Grupo "${grupo.nombre}" creado.`);
       },
       error: (error: HttpErrorResponse) => {
         this.isCreating.set(false);
         this.createError.set(this.mensajeErrorCreacion(error));
       },
     });
+  }
+
+  protected abrirInvitarAmigos(grupo: GrupoResponse, event: MouseEvent): void {
+    this.disparadorDialogo = event.currentTarget as HTMLElement;
+    this.successMessage.set('');
+    this.grupoInvitando.set(grupo);
+  }
+
+  protected amigosInvitados(invitaciones: InvitacionGrupoResponse[]): void {
+    const nombres = invitaciones.map((invitacion) => invitacion.invitado.nombre);
+    const quienes = new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres);
+    this.successMessage.set(
+      `${invitaciones.length === 1 ? 'Invitación enviada' : 'Invitaciones enviadas'} a ${quienes}.`,
+    );
+  }
+
+  protected cerrarInvitarAmigos(): void {
+    this.grupoInvitando.set(null);
+    this.disparadorDialogo?.focus();
+    this.disparadorDialogo = null;
+  }
+
+  protected invitacionRespondida({ invitacion, aceptada }: InvitacionRespondida): void {
+    if (aceptada) {
+      // El grupo trae miembros y listas que no vienen en la invitación: se recarga el listado.
+      this.cargarGrupos();
+      this.successMessage.set(`Te has unido a "${invitacion.nombreGrupo}".`);
+    } else {
+      this.successMessage.set(`Has rechazado la invitación a "${invitacion.nombreGrupo}".`);
+    }
   }
 
   protected iniciales(miembro: MiembroGrupo): string {

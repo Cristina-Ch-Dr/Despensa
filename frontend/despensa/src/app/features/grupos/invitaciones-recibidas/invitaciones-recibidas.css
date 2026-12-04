@@ -1,0 +1,114 @@
+:host {
+	display: block;
+}
+
+.invitations,
+.invitations-error {
+	margin-bottom: 1.5rem;
+}
+
+h2 {
+	font-size: 1.65rem;
+	line-height: 1.15;
+}
+
+.section-heading {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+
+.count-badge {
+	align-items: center;
+	background: var(--green-soft);
+	border-radius: 999px;
+	color: var(--forest);
+	display: inline-flex;
+	font-weight: 700;
+	height: 2rem;
+	justify-content: center;
+	min-width: 2rem;
+}
+
+.invitations__error {
+	margin: 0;
+}
+
+.invitations__error:not(:empty) {
+	margin-bottom: .75rem;
+}
+
+.invitations-list {
+	display: grid;
+	gap: .75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.invitation-card {
+	align-items: center;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-left: 4px solid var(--green);
+	border-radius: .5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .75rem 1rem;
+	padding: .9rem 1.1rem;
+}
+
+.invitation-card__avatar {
+	align-items: center;
+	background: var(--green-soft);
+	border-radius: 50%;
+	color: var(--forest);
+	display: inline-flex;
+	flex: 0 0 auto;
+	font-size: .75rem;
+	font-weight: 700;
+	height: 2.5rem;
+	justify-content: center;
+	width: 2.5rem;
+}
+
+.invitation-card__text {
+	color: var(--ink);
+	flex: 1 1 14rem;
+	font-size: .9rem;
+	line-height: 1.5;
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.invitation-card__text strong {
+	color: var(--forest);
+}
+
+.invitation-card__group {
+	font-family: var(--font-display);
+	font-weight: 600;
+}
+
+.invitation-card__actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: .5rem;
+}
+
+.invitation-card__actions button {
+	min-height: 2.75rem;
+	padding: .45rem 1rem;
+}
+
+@media (max-width: 560px) {
+	.invitation-card__actions {
+		flex: 1 1 100%;
+	}
+
+	.invitation-card__actions button {
+		flex: 1;
+	}
+}
