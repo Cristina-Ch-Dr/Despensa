@@ -1,27 +1,51 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
 
 :root {
-	--paper: #edf3e9;
-	--green: #476535;
-	--forest: #24341c;
-	--ink: #030403;
-	--muted: #65715f;
-	--line: #dce5d8;
-	--surface: #fff;
-	--surface-raised: #fafdf8;
-	--surface-muted: #f8faf6;
-	--green-strong: #3b5a2d;
-	--green-soft: #e2ebdc;
-	--danger: #c62828;
-	--focus-ring: 0 0 0 3px rgb(71 101 53 / 15%);
-	--focus-ring-danger: 0 0 0 3px rgb(198 40 40 / 15%);
-	--card-shadow: 0 1.5rem 4rem rgb(36 52 28 / 8%);
+	/*
+	 * Colores de la app. Cada variable lleva su valor claro y su valor oscuro con light-dark():
+	 * el navegador elige uno según color-scheme, que sigue al sistema salvo que el usuario
+	 * fije un tema (TemaService pone data-theme="light" o "dark" en <html>).
+	 * Los valores claros son la identidad de la app: el modo oscuro es el mismo verde de noche.
+	 */
+	color-scheme: light dark;
+	--paper: light-dark(#edf3e9, #10170d);
+	--app-bg: light-dark(#f8faf6, #141c11);
+	--sidebar: light-dark(#f1f5ee, #172113);
+	--green: light-dark(#476535, #9cc47f);
+	--forest: light-dark(#24341c, #dce8d0);
+	--ink: light-dark(#030403, #e8efe2);
+	--muted: light-dark(#65715f, #a3b199);
+	--line: light-dark(#dce5d8, #2f3e28);
+	--surface: light-dark(#fff, #1b2617);
+	--surface-raised: light-dark(#fafdf8, #1e2a19);
+	--surface-muted: light-dark(#f8faf6, #222f1c);
+	--green-strong: light-dark(#3b5a2d, #3f6a2d);
+	--green-strong-hover: light-dark(#476535, #4a7536);
+	--green-soft: light-dark(#e2ebdc, #2a3a22);
+	--on-primary: #fff;
+	--danger: light-dark(#c62828, #ff8a80);
+	--danger-strong: light-dark(#c62828, #b8322a);
+	--danger-strong-hover: light-dark(#a82020, #a82020);
+	--danger-soft: light-dark(rgb(198 40 40 / 5%), rgb(255 138 128 / 8%));
+	--danger-border: light-dark(rgb(198 40 40 / 30%), rgb(255 138 128 / 35%));
+	--backdrop: light-dark(rgb(36 52 28 / 45%), rgb(4 8 3 / 70%));
+	--focus-ring: 0 0 0 3px light-dark(rgb(71 101 53 / 15%), rgb(156 196 127 / 25%));
+	--focus-ring-danger: 0 0 0 3px light-dark(rgb(198 40 40 / 15%), rgb(255 138 128 / 25%));
+	--card-shadow: 0 1.5rem 4rem light-dark(rgb(36 52 28 / 8%), rgb(0 0 0 / 35%));
 	--font-body: 'DM Sans', sans-serif;
 	--font-display: 'Fraunces', Georgia, serif;
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
 }
 
 * {
@@ -102,18 +126,23 @@ h2 {
 	display: inline-flex;
 	font: inherit;
 	font-weight: 700;
+	gap: .5rem;
 	justify-content: center;
+	/* Tamaño mínimo cómodo para el dedo; cada pantalla puede ampliarlo. */
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
+	text-align: center;
 }
 
 .button-primary {
 	background: var(--green-strong);
-	border: 0;
-	color: var(--surface);
+	border: 1px solid transparent;
+	color: var(--on-primary);
 	transition: background 160ms ease, transform 160ms ease;
 }
 
 .button-primary:not(:disabled):hover {
-	background: var(--green);
+	background: var(--green-strong-hover);
 	transform: translateY(-1px);
 }
 
@@ -173,7 +202,7 @@ a:focus-visible {
 
 .error-state {
 	align-items: center;
-	color: #a61b1b;
+	color: var(--danger);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
@@ -217,4 +246,37 @@ a:focus-visible {
 	position: absolute;
 	top: 2rem;
 	z-index: 1;
+}
+
+
+/* Icono monocromo que toma el color del texto. El SVG se pasa en la variable --icono. */
+.icono {
+	background: currentColor;
+	display: inline-block;
+	flex: 0 0 auto;
+	height: 1.25rem;
+	-webkit-mask: var(--icono) center / contain no-repeat;
+	mask: var(--icono) center / contain no-repeat;
+	width: 1.25rem;
+}
+
+.visually-hidden {
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
 }

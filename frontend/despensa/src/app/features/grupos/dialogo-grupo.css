@@ -15,7 +15,7 @@
 }
 
 .group-dialog::backdrop {
-	background: rgb(36 52 28 / 45%);
+	background: var(--backdrop);
 }
 
 .group-dialog__panel {
@@ -124,16 +124,6 @@
 	height: 2.25rem;
 	justify-content: center;
 	width: 2.25rem;
-}
-
-.visually-hidden {
-	clip: rect(0, 0, 0, 0);
-	clip-path: inset(50%);
-	height: 1px;
-	overflow: hidden;
-	position: absolute;
-	white-space: nowrap;
-	width: 1px;
 }
 
 @media (max-width: 560px) {

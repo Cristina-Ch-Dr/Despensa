@@ -1,12 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])],
     })
       .compileComponents();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('should create the app', () => {
@@ -15,10 +24,12 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the brand', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-mark')?.textContent).toContain('la despensa');
+  // El componente raíz solo tiene el router-outlet: la marca se pinta en cada pantalla (login, registro, layout).
+  it('aplica el tema guardado al arrancar, también fuera del layout', () => {
+    localStorage.setItem('despensa_tema', 'oscuro');
+
+    TestBed.createComponent(App);
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 });

@@ -1,11 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <title>Despensa</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b2617" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // Aplica el tema guardado antes de pintar para no ver un destello del tema contrario.
+    // Misma clave y valores que TemaService.
+    try {
+      var tema = localStorage.getItem('despensa_tema');
+      if (tema === 'claro' || tema === 'oscuro') {
+        document.documentElement.setAttribute('data-theme', tema === 'oscuro' ? 'dark' : 'light');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>
