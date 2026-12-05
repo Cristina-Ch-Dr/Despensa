@@ -20,4 +20,10 @@ public interface InvitacionesGrupoPort {
     InvitacionGrupoResponse aceptarInvitacion(Long invitacionId, Long invitadoId);
 
     InvitacionGrupoResponse rechazarInvitacion(Long invitacionId, Long invitadoId);
+
+    /**
+     * Retira una invitación pendiente. La puede cancelar cualquier miembro del grupo, no solo
+     * quien la envió, igual que cualquiera puede invitar.
+     */
+    void cancelarInvitacion(Long invitacionId, Long usuarioId);
 }

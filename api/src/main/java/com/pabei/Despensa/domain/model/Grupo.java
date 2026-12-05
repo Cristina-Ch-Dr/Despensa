@@ -37,6 +37,12 @@ public class Grupo {
         usuario.getGrupos().add(this);
     }
 
+    /** Igual que {@link #agregarMiembro(Usuario)}: hay que quitarlo de ambos lados. */
+    public void quitarMiembro(Usuario usuario) {
+        usuarios.remove(usuario);
+        usuario.getGrupos().remove(this);
+    }
+
     public void agregarLista(Lista lista) {
         listas.add(lista);
         lista.setGrupo(this);

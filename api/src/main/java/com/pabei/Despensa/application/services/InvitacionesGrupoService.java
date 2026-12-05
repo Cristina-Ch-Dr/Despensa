@@ -123,6 +123,20 @@ public class InvitacionesGrupoService implements InvitacionesGrupoPort {
         return mapearInvitacion(invitacionGrupoRepository.save(invitacion));
     }
 
+    @Override
+    public void cancelarInvitacion(Long invitacionId, Long usuarioId) {
+        InvitacionGrupo invitacion = invitacionGrupoRepository.findById(invitacionId)
+                .orElseThrow(() -> new InvitacionGrupoNoEncontradaException(invitacionId));
+        if (!esMiembro(invitacion.getGrupo(), usuarioId)) {
+            throw new GrupoNoAutorizadoException("Solo los miembros del grupo pueden gestionar sus invitaciones.");
+        }
+        if (invitacion.getEstado() != EstadoInvitacionGrupo.PENDIENTE) {
+            throw new GrupoConflictoException("Solo se pueden cancelar invitaciones pendientes.");
+        }
+        // Como las solicitudes de amistad canceladas, se borra: así se puede volver a invitar más tarde.
+        invitacionGrupoRepository.delete(invitacion);
+    }
+
     private Grupo buscarGrupoDelMiembro(Long grupoId, Long usuarioId) {
         Grupo grupo = grupoRepository.findById(grupoId)
                 .orElseThrow(() -> new GrupoNoEncontradoException(grupoId));

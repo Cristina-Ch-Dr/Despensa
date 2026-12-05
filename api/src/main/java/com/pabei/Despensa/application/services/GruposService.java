@@ -3,11 +3,14 @@ package com.pabei.Despensa.application.services;
 import com.pabei.Despensa.domain.dto.GrupoResponse;
 import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.exceptions.GrupoConflictoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.UsuarioNoEncontradoException;
 import com.pabei.Despensa.domain.model.Grupo;
 import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.ports.GruposPort;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
+import com.pabei.Despensa.domain.repository.InvitacionGrupoRepository;
 import com.pabei.Despensa.domain.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,7 @@ public class GruposService implements GruposPort {
 
     private final GrupoRepository grupoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final InvitacionGrupoRepository invitacionGrupoRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -52,6 +56,48 @@ public class GruposService implements GruposPort {
         grupo.agregarMiembro(creador);
 
         return mapearGrupo(grupoRepository.save(grupo));
+    }
+
+    @Override
+    public GrupoResponse editarGrupo(Long grupoId, Long usuarioId, String nombre, String descripcion) {
+        Grupo grupo = buscarGrupoDelMiembro(grupoId, usuarioId);
+
+        String nombreLimpio = nombre.trim();
+        if (grupoRepository.existsByNombreIgnoreCaseAndUsuariosUsuarioIdAndGrupoIdNot(nombreLimpio, usuarioId, grupoId)) {
+            throw new GrupoConflictoException("Ya perteneces a otro grupo llamado \"" + nombreLimpio + "\".");
+        }
+
+        grupo.setNombre(nombreLimpio);
+        grupo.setDescripcion(normalizarDescripcion(descripcion));
+        return mapearGrupo(grupoRepository.save(grupo));
+    }
+
+    @Override
+    public void salirDelGrupo(Long grupoId, Long usuarioId) {
+        Grupo grupo = buscarGrupoDelMiembro(grupoId, usuarioId);
+        Usuario usuario = grupo.getUsuarios().stream()
+                .filter(miembro -> usuarioId.equals(miembro.getUsuarioId()))
+                .findFirst()
+                .orElseThrow();
+
+        grupo.quitarMiembro(usuario);
+        if (grupo.getUsuarios().isEmpty()) {
+            // Sin miembros nadie podría volver a ver el grupo: se borra con sus listas y productos
+            // (cascade) y antes sus invitaciones, que lo referencian.
+            invitacionGrupoRepository.deleteAllByGrupo_GrupoId(grupoId);
+            grupoRepository.delete(grupo);
+        }
+    }
+
+    private Grupo buscarGrupoDelMiembro(Long grupoId, Long usuarioId) {
+        Grupo grupo = grupoRepository.findById(grupoId)
+                .orElseThrow(() -> new GrupoNoEncontradoException(grupoId));
+        boolean esMiembro = grupo.getUsuarios().stream()
+                .anyMatch(miembro -> usuarioId.equals(miembro.getUsuarioId()));
+        if (!esMiembro) {
+            throw new GrupoNoAutorizadoException("Solo los miembros del grupo pueden modificarlo.");
+        }
+        return grupo;
     }
 
     private String normalizarDescripcion(String descripcion) {

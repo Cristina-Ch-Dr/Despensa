@@ -3,11 +3,14 @@ package com.pabei.Despensa.application.service;
 import com.pabei.Despensa.application.services.GruposService;
 import com.pabei.Despensa.domain.dto.GrupoResponse;
 import com.pabei.Despensa.domain.exceptions.GrupoConflictoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.UsuarioNoEncontradoException;
 import com.pabei.Despensa.domain.model.Grupo;
 import com.pabei.Despensa.domain.model.Lista;
 import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
+import com.pabei.Despensa.domain.repository.InvitacionGrupoRepository;
 import com.pabei.Despensa.domain.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,10 +23,12 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,6 +41,9 @@ class GruposServiceTest {
 
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private InvitacionGrupoRepository invitacionGrupoRepository;
 
     @InjectMocks
     private GruposService gruposService;
@@ -115,6 +123,115 @@ class GruposServiceTest {
         assertEquals("Casa", grupo.getNombre());
         assertEquals(List.of("Ana", "Bea", "carlos"), grupo.getMiembros().stream().map(m -> m.getNombre()).toList());
         assertEquals(2, grupo.getNumeroListas());
+    }
+
+    @Test
+    void editarGrupoCambiaNombreYDescripcionLimpios() {
+        Usuario ana = usuario(1L, "Ana");
+        Grupo casa = grupo(7L, "Casa", ana);
+        casa.setDescripcion("Antigua");
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+        when(grupoRepository.existsByNombreIgnoreCaseAndUsuariosUsuarioIdAndGrupoIdNot("Piso", 1L, 7L))
+                .thenReturn(false);
+        when(grupoRepository.save(casa)).thenReturn(casa);
+
+        GrupoResponse response = gruposService.editarGrupo(7L, 1L, "  Piso ", "   ");
+
+        assertEquals("Piso", casa.getNombre());
+        assertNull(casa.getDescripcion());
+        assertEquals("Piso", response.getNombre());
+        assertEquals(7L, response.getGrupoId());
+    }
+
+    @Test
+    void editarGrupoPermiteCambiarSoloLasMayusculasDeSuPropioNombre() {
+        Usuario ana = usuario(1L, "Ana");
+        Grupo casa = grupo(7L, "casa", ana);
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+        when(grupoRepository.save(casa)).thenReturn(casa);
+
+        gruposService.editarGrupo(7L, 1L, "Casa", null);
+
+        // La comprobación excluye el propio grupo: renombrarlo a sí mismo no es un conflicto.
+        verify(grupoRepository).existsByNombreIgnoreCaseAndUsuariosUsuarioIdAndGrupoIdNot("Casa", 1L, 7L);
+        assertEquals("Casa", casa.getNombre());
+    }
+
+    @Test
+    void editarGrupoConNombreDeOtroDeMisGruposLanzaConflicto() {
+        Usuario ana = usuario(1L, "Ana");
+        Grupo casa = grupo(7L, "Casa", ana);
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+        when(grupoRepository.existsByNombreIgnoreCaseAndUsuariosUsuarioIdAndGrupoIdNot("Piso", 1L, 7L))
+                .thenReturn(true);
+
+        assertThrows(GrupoConflictoException.class, () -> gruposService.editarGrupo(7L, 1L, "Piso", null));
+        assertEquals("Casa", casa.getNombre());
+        verify(grupoRepository, never()).save(any());
+    }
+
+    @Test
+    void editarGrupoDelQueNoSoyMiembroLanzaNoAutorizado() {
+        Grupo casa = grupo(7L, "Casa", usuario(1L, "Ana"));
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+
+        assertThrows(GrupoNoAutorizadoException.class, () -> gruposService.editarGrupo(7L, 2L, "Piso", null));
+        verify(grupoRepository, never()).save(any());
+    }
+
+    @Test
+    void editarGrupoInexistenteLanzaNoEncontrado() {
+        when(grupoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(GrupoNoEncontradoException.class, () -> gruposService.editarGrupo(99L, 1L, "Piso", null));
+    }
+
+    @Test
+    void salirDelGrupoQuitaAlUsuarioDeAmbosLadosYConservaElGrupo() {
+        Usuario ana = usuario(1L, "Ana");
+        Usuario bea = usuario(2L, "Bea");
+        Grupo casa = grupo(7L, "Casa", ana);
+        casa.agregarMiembro(bea);
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+
+        gruposService.salirDelGrupo(7L, 2L);
+
+        assertEquals(List.of(ana), List.copyOf(casa.getUsuarios()));
+        assertFalse(bea.getGrupos().contains(casa), "Usuario es el lado propietario de usuario_grupo");
+        verify(grupoRepository, never()).delete(any());
+        verify(invitacionGrupoRepository, never()).deleteAllByGrupo_GrupoId(anyLong());
+    }
+
+    @Test
+    void salirDelGrupoSiendoElUltimoMiembroBorraElGrupoYSusInvitaciones() {
+        Usuario ana = usuario(1L, "Ana");
+        Grupo casa = grupo(7L, "Casa", ana);
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+
+        gruposService.salirDelGrupo(7L, 1L);
+
+        assertTrue(casa.getUsuarios().isEmpty());
+        assertTrue(ana.getGrupos().isEmpty());
+        verify(invitacionGrupoRepository).deleteAllByGrupo_GrupoId(7L);
+        verify(grupoRepository).delete(casa);
+    }
+
+    @Test
+    void salirDeUnGrupoDelQueNoSoyMiembroLanzaNoAutorizado() {
+        Grupo casa = grupo(7L, "Casa", usuario(1L, "Ana"));
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+
+        assertThrows(GrupoNoAutorizadoException.class, () -> gruposService.salirDelGrupo(7L, 2L));
+        assertEquals(1, casa.getUsuarios().size());
+        verify(grupoRepository, never()).delete(any());
+    }
+
+    private Grupo grupo(Long id, String nombre, Usuario miembro) {
+        Grupo grupo = new Grupo();
+        grupo.setGrupoId(id);
+        grupo.setNombre(nombre);
+        grupo.agregarMiembro(miembro);
+        return grupo;
     }
 
     private Usuario usuario(Long id, String nombre) {

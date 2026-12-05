@@ -19,4 +19,7 @@ public interface InvitacionGrupoRepository extends JpaRepository<InvitacionGrupo
     );
 
     List<InvitacionGrupo> findAllByGrupo_GrupoIdAndEstado(Long grupoId, EstadoInvitacionGrupo estado);
+
+    /** Todas las invitaciones del grupo, respondidas o no; se usa antes de borrar el grupo. */
+    void deleteAllByGrupo_GrupoId(Long grupoId);
 }
