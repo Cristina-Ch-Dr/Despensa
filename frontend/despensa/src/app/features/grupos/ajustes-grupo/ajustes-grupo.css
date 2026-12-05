@@ -146,13 +146,13 @@ textarea.form-control {
 }
 
 .button-danger {
-	background: var(--danger);
-	border: 1px solid var(--danger);
-	color: var(--surface);
+	background: var(--danger-strong);
+	border: 1px solid var(--danger-strong);
+	color: var(--on-primary);
 }
 
 .button-danger:not(:disabled):hover {
-	background: #a82020;
+	background: var(--danger-strong-hover);
 }
 
 .button-danger-outline {
@@ -162,7 +162,7 @@ textarea.form-control {
 }
 
 .button-danger-outline:hover {
-	background: rgb(198 40 40 / 6%);
+	background: var(--danger-soft);
 }
 
 .button-danger:focus-visible,
@@ -177,8 +177,8 @@ textarea.form-control {
 }
 
 .leave-confirm {
-	background: rgb(198 40 40 / 5%);
-	border: 1px solid rgb(198 40 40 / 30%);
+	background: var(--danger-soft);
+	border: 1px solid var(--danger-border);
 	border-radius: .35rem;
 	display: grid;
 	gap: .75rem;

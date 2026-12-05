@@ -69,8 +69,10 @@ form {
 }
 
 .form-controls .button-primary {
-	min-height: 2.7rem;
-	padding: .5rem .85rem;
+	flex: 0 0 auto;
+	min-height: 2.8rem;
+	padding: .5rem 1rem;
+	white-space: nowrap;
 }
 
 .message {
@@ -149,9 +151,10 @@ form {
 	gap: .45rem;
 }
 
-.request-actions button {
-	min-height: 2.4rem;
-	padding: .4rem .65rem;
+.request-actions button,
+.request-item > button {
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
 }
 
 .feature-note {
@@ -179,4 +182,4 @@ form {
 	.request-item>button {
 		width: 100%;
 	}
-}
+}

@@ -28,7 +28,7 @@ h2 {
 .requests-link {
 	align-items: center;
 	border-radius: .3rem;
-	color: #fff;
+	color: var(--on-primary);
 	display: inline-flex;
 	font-size: .85rem;
 	font-weight: 700;
@@ -41,7 +41,7 @@ h2 {
 
 .requests-badge {
 	align-items: center;
-	background: #fff;
+	background: var(--on-primary);
 	border-radius: 50%;
 	color: var(--forest);
 	display: inline-flex;
@@ -90,7 +90,7 @@ h2 {
 
 .person-card {
 	align-items: center;
-	background: #fff;
+	background: var(--surface);
 	border: 1px solid var(--line);
 	border-radius: .4rem;
 	display: flex;
@@ -128,16 +128,6 @@ h2 {
 	margin-top: 1rem;
 }
 
-.visually-hidden {
-	clip: rect(0, 0, 0, 0);
-	clip-path: inset(50%);
-	height: 1px;
-	overflow: hidden;
-	position: absolute;
-	white-space: nowrap;
-	width: 1px;
-}
-
 @media (max-width: 560px) {
 	.friends-page__header {
 		align-items: flex-start;
@@ -147,4 +137,4 @@ h2 {
 	.requests-link {
 		align-self: stretch;
 	}
-}
+}

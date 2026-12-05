@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TemaService } from './core/services/tema.service';
 
 @Component({
   imports: [RouterOutlet],
@@ -7,4 +8,7 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  // Se inyecta aquí para que el tema elegido se aplique en todas las pantallas, también en login y registro.
+  private readonly tema = inject(TemaService);
+}

@@ -1,3 +1,8 @@
+:host {
+    display: block;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
 .login-page {
     align-items: stretch;
     display: grid;
@@ -54,6 +59,7 @@ h1 {
 
 .icon-badge--green {
     background: var(--forest);
+    color: var(--paper);
 }
 
 .login-card {
@@ -124,14 +130,16 @@ a {
     cursor: pointer;
     font-size: 0.72rem;
     font-weight: 700;
-    padding: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
     position: absolute;
-    right: 0.35rem;
-    top: 0.6rem;
+    right: 0.2rem;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .submit-button {
-    color: var(--paper);
+    color: var(--on-primary);
     display: flex;
     justify-content: space-between;
     margin-top: 1.25rem;
@@ -166,6 +174,10 @@ a {
         padding-top: 6rem;
     }
 
+    .login-card {
+        padding: 1.75rem 1.25rem;
+    }
+
     .login-intro {
         padding-bottom: 3rem;
     }
@@ -177,4 +189,7 @@ a {
     .intro-note {
         margin-top: 2rem;
     }
+}
+.brand-mark {
+    color: var(--ink);
 }
