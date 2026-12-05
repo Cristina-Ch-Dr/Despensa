@@ -1,4 +1,4 @@
-<header class="app-banner">
+<header>
 	<a class="brand-mark auth-brand" routerLink="/login" aria-label="La Despensa, ir al inicio">
 		<span class="brand-mark__leaf" aria-hidden="true"></span>
 		<span>la despensa</span>
@@ -12,7 +12,7 @@
 		<p class="intro-copy">Organiza la compra de casa con las personas que hacen hogar contigo.</p>
 		<div class="intro-note">
 			<span class="icon-badge icon-badge--green">
-				<img src="assets/icons/check_small.svg" alt="" class="icon" />
+				<span class="icono" style="--icono: url(/assets/icons/check_small.svg)" aria-hidden="true"></span>
 			</span>
 			<span>Listas compartidas. Menos olvidos.</span>
 		</div>
@@ -49,6 +49,6 @@
 			</button>
 		</form>
 
-		<p class="register-prompt">¿Aún no tienes cuenta? <a href="/register">Crea una aquí</a></p>
+		<p class="register-prompt">¿Aún no tienes cuenta? <a routerLink="/register">Crea una aquí</a></p>
 	</div>
-</section>
+</section>
