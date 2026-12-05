@@ -19,10 +19,12 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.util.List;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -127,6 +129,30 @@ class InvitacionesGrupoValidationTest {
     @Test
     void responderConIdNoPositivoDevuelve400() throws Exception {
         mockMvc.perform(post("/api/grupos/invitaciones/0/rechazar"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(port);
+    }
+
+    @Test
+    void cancelarInvitacionDevuelve204() throws Exception {
+        mockMvc.perform(delete("/api/grupos/invitaciones/9"))
+                .andExpect(status().isNoContent());
+
+        verify(port).cancelarInvitacion(9L, 1L);
+    }
+
+    @Test
+    void cancelarInvitacionInexistenteDevuelve404() throws Exception {
+        doThrow(new InvitacionGrupoNoEncontradaException(9L)).when(port).cancelarInvitacion(9L, 1L);
+
+        mockMvc.perform(delete("/api/grupos/invitaciones/9"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void cancelarInvitacionConIdNoPositivoDevuelve400() throws Exception {
+        mockMvc.perform(delete("/api/grupos/invitaciones/-1"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(port);

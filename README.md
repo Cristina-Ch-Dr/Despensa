@@ -19,7 +19,7 @@
 |---|---|
 | **Usuario** | La persona registrada en la app. |
 | **Amigos** | Usuarios con los que has conectado mediante una solicitud de amistad. Puedes invitarlos a tus grupos. |
-| **Grupo** | Un hogar o un conjunto de personas que comparten compras (por ejemplo: *Casa*, *Piso de Madrid*, *Viaje de verano*). Todos sus miembros tienen el mismo poder: cualquiera puede invitar a sus amigos, que entran al aceptar la invitación. |
+| **Grupo** | Un hogar o un conjunto de personas que comparten compras (por ejemplo: *Casa*, *Piso de Madrid*, *Viaje de verano*). Todos sus miembros tienen el mismo poder: cualquiera puede editarlo, invitar a sus amigos (que entran al aceptar la invitación) o cancelar una invitación pendiente. Cada uno puede salir cuando quiera; si sale el último miembro, el grupo se borra con sus listas. |
 | **Lista** | Una lista de la compra dentro de un grupo (por ejemplo: *Compra semanal*, *Mercadona*, *Limpieza*). |
 | **Producto** | Algo apuntado en una lista: nombre, cantidad y unidad opcionales y una nota. Guarda quién lo añadió y, cuando se compra, quién lo compró y cuándo. |
 
@@ -124,11 +124,14 @@ cd frontend/despensa && npm test
 | `DELETE` | `/api/amigos/solicitudes/{id}` | Cancelar o eliminar una solicitud |
 | `GET` | `/api/grupos` | Ver mis grupos |
 | `POST` | `/api/grupos` | Crear un grupo |
+| `PUT` | `/api/grupos/{id}` | Editar el nombre y la descripción de un grupo |
+| `POST` | `/api/grupos/{id}/salir` | Salir de un grupo (si eras el último miembro, el grupo se borra) |
 | `POST` | `/api/grupos/{id}/invitaciones` | Invitar a amigos a un grupo |
 | `GET` | `/api/grupos/{id}/invitaciones` | Ver las invitaciones pendientes de un grupo |
 | `GET` | `/api/grupos/invitaciones` | Ver las invitaciones a grupos que he recibido |
 | `POST` | `/api/grupos/invitaciones/{id}/aceptar` | Aceptar una invitación y entrar en el grupo |
 | `POST` | `/api/grupos/invitaciones/{id}/rechazar` | Rechazar una invitación |
+| `DELETE` | `/api/grupos/invitaciones/{id}` | Cancelar una invitación pendiente (cualquier miembro del grupo) |
 
 ---
 
@@ -140,11 +143,10 @@ cd frontend/despensa && npm test
 - Layout principal con barra lateral y cabecera.
 - Amigos: enviar, aceptar, rechazar y ver solicitudes, y ver la lista de amigos.
 - Modelo de datos de grupos, listas y productos.
-- Grupos: crear grupos, ver mis grupos e invitar a amigos (la invitación se acepta o se rechaza).
+- Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
 
 ### 🛠️ Pendiente
 
-- [ ] Grupos: editar, salir de un grupo y cancelar invitaciones enviadas.
 - [ ] Listas: crear listas dentro de un grupo y organizarlas por tienda.
 - [ ] Productos: añadir, editar y quitar productos de una lista (endpoints y pantalla).
 - [ ] Marcar productos como comprados durante la compra.

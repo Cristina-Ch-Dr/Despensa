@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   CrearGrupoRequest,
+  EditarGrupoRequest,
   GrupoResponse,
   InvitacionGrupoResponse,
   InvitarAmigosRequest,
@@ -22,6 +23,16 @@ export class GruposService {
 
   crearGrupo(request: CrearGrupoRequest): Observable<GrupoResponse> {
     return this.http.post<GrupoResponse>(this.apiUrl, request);
+  }
+
+  /** Cualquier miembro puede cambiar el nombre y la descripción. */
+  editarGrupo(grupoId: number, request: EditarGrupoRequest): Observable<GrupoResponse> {
+    return this.http.put<GrupoResponse>(`${this.apiUrl}/${grupoId}`, request);
+  }
+
+  /** Si el usuario era el último miembro, la API borra el grupo con sus listas. */
+  salirDelGrupo(grupoId: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${grupoId}/salir`, null);
   }
 
   // --- Invitaciones: cualquier miembro invita a sus amigos y el invitado acepta o rechaza. ---
@@ -46,5 +57,10 @@ export class GruposService {
 
   rechazarInvitacion(invitacionId: number): Observable<InvitacionGrupoResponse> {
     return this.http.post<InvitacionGrupoResponse>(`${this.apiUrl}/invitaciones/${invitacionId}/rechazar`, null);
+  }
+
+  /** Retira una invitación pendiente; puede hacerlo cualquier miembro del grupo. */
+  cancelarInvitacion(invitacionId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/invitaciones/${invitacionId}`);
   }
 }

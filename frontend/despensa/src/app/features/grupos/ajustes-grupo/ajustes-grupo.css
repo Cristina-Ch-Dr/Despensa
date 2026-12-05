@@ -1,0 +1,237 @@
+/* Contenido del diálogo de ajustes. La estructura del diálogo está en ../dialogo-grupo.css. */
+.settings-dialog {
+	/* Tiene más contenido que el de invitar: algo más ancho y alto en tablet y ordenador. */
+	max-height: min(44rem, calc(100dvh - 2rem));
+	width: min(36rem, calc(100% - 2rem));
+}
+
+.settings-section + .settings-section {
+	border-top: 1px solid var(--line);
+	margin-top: 1.25rem;
+	padding-top: 1.25rem;
+}
+
+h3 {
+	color: var(--forest);
+	font-family: var(--font-display);
+	font-size: 1.1rem;
+	font-weight: 600;
+	line-height: 1.2;
+	margin: 0 0 .75rem;
+}
+
+.settings-section__note {
+	color: var(--muted);
+	font-size: .85rem;
+	line-height: 1.5;
+	margin: 0 0 .75rem;
+}
+
+.settings-section__error:not(:empty) {
+	margin-top: .5rem;
+}
+
+.message {
+	margin: 0;
+}
+
+/* --- Nombre y descripción --- */
+
+.settings-form {
+	display: grid;
+	gap: .9rem;
+}
+
+.form-field {
+	display: grid;
+	gap: .4rem;
+}
+
+.form-field .form-control {
+	min-height: 2.8rem;
+	padding: .6rem .75rem;
+}
+
+textarea.form-control {
+	resize: vertical;
+}
+
+.optional {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.settings-form__footer {
+	align-items: center;
+	display: flex;
+	gap: .75rem;
+	justify-content: space-between;
+}
+
+.settings-form__footer .message {
+	flex: 1 1 auto;
+}
+
+.settings-form__footer button {
+	flex: 0 0 auto;
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
+}
+
+/* Sin cambios que guardar el botón está desactivado, pero no hay nada "cargando". */
+.settings-form__footer button:disabled {
+	cursor: default;
+}
+
+/* --- Invitaciones pendientes --- */
+
+.pending-list {
+	display: grid;
+	gap: .5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pending-item {
+	align-items: center;
+	border: 1px solid var(--line);
+	border-radius: .35rem;
+	display: flex;
+	gap: .75rem;
+	min-height: 3.5rem;
+	padding: .6rem .75rem;
+}
+
+.pending-item__details {
+	display: grid;
+	flex: 1 1 auto;
+	gap: .1rem;
+	min-width: 0;
+}
+
+.pending-item__details strong {
+	color: var(--forest);
+	font-size: .9rem;
+	overflow-wrap: anywhere;
+}
+
+.pending-item__details span {
+	color: var(--muted);
+	font-size: .8rem;
+	overflow-wrap: anywhere;
+}
+
+.pending-item__cancel {
+	flex: 0 0 auto;
+	font-size: .85rem;
+	min-height: 2.75rem;
+	padding: .4rem .85rem;
+}
+
+/* --- Salir del grupo --- */
+
+.button-danger,
+.button-danger-outline {
+	align-items: center;
+	border-radius: .25rem;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-weight: 700;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
+	transition: background 160ms ease, color 160ms ease;
+}
+
+.button-danger {
+	background: var(--danger);
+	border: 1px solid var(--danger);
+	color: var(--surface);
+}
+
+.button-danger:not(:disabled):hover {
+	background: #a82020;
+}
+
+.button-danger-outline {
+	background: var(--surface);
+	border: 1px solid var(--danger);
+	color: var(--danger);
+}
+
+.button-danger-outline:hover {
+	background: rgb(198 40 40 / 6%);
+}
+
+.button-danger:focus-visible,
+.button-danger-outline:focus-visible {
+	outline: 3px solid var(--danger);
+	outline-offset: 3px;
+}
+
+.button-danger:disabled {
+	cursor: wait;
+	opacity: .7;
+}
+
+.leave-confirm {
+	background: rgb(198 40 40 / 5%);
+	border: 1px solid rgb(198 40 40 / 30%);
+	border-radius: .35rem;
+	display: grid;
+	gap: .75rem;
+	padding: .9rem 1rem;
+}
+
+.leave-confirm__text {
+	color: var(--ink);
+	font-size: .875rem;
+	line-height: 1.55;
+	margin: 0;
+}
+
+.leave-confirm__text strong {
+	color: var(--danger);
+	display: block;
+	margin-bottom: .2rem;
+	overflow-wrap: anywhere;
+}
+
+.leave-confirm .message:empty {
+	display: none;
+}
+
+.leave-confirm__actions button {
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
+}
+
+.leave-confirm__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .65rem;
+	justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+	.settings-dialog {
+		max-height: 92dvh;
+		width: 100%;
+	}
+
+	.settings-form__footer {
+		align-items: stretch;
+		flex-direction: column-reverse;
+	}
+
+	.button-danger-outline,
+	.leave-confirm__actions button {
+		width: 100%;
+	}
+
+	.leave-confirm__actions {
+		flex-direction: column-reverse;
+	}
+}

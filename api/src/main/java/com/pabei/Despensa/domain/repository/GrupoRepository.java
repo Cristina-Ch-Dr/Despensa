@@ -15,6 +15,9 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
 
     boolean existsByNombreIgnoreCaseAndUsuariosUsuarioId(String nombre, Long usuarioId);
 
+    /** Como el anterior, pero sin contar el propio grupo: sirve para renombrarlo. */
+    boolean existsByNombreIgnoreCaseAndUsuariosUsuarioIdAndGrupoIdNot(String nombre, Long usuarioId, Long grupoId);
+
     /**
      * Grupos de los que el usuario es miembro, los más recientes primero.
      * Trae miembros y listas en la misma consulta para no lanzar una por grupo al mapear la respuesta.

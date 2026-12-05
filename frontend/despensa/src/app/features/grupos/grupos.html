@@ -100,15 +100,30 @@
 						{{ plural(grupo.numeroListas, 'lista', 'listas') }}
 					</span>
 				</div>
-				<button class="button-secondary invite-button" type="button"
-					[attr.aria-label]="'Invitar amigos a ' + grupo.nombre" (click)="abrirInvitarAmigos(grupo, $event)">
-					<span aria-hidden="true">+</span> Invitar amigos
-				</button>
+				<div class="group-card__actions">
+					<button class="button-secondary card-button invite-button" type="button"
+						[attr.aria-label]="'Invitar amigos a ' + grupo.nombre" (click)="abrirInvitarAmigos(grupo, $event)">
+						<span aria-hidden="true">+</span> Invitar amigos
+					</button>
+					<button class="button-secondary card-button settings-button" type="button"
+						[attr.aria-label]="'Ajustes de ' + grupo.nombre" (click)="abrirAjustes(grupo, $event)">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+							stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+						</svg>
+						Ajustes
+					</button>
+				</div>
 			</li>
 			}
 		</ul>
 		}
 	</section>
+
+	@if (grupoAjustes(); as grupo) {
+	<app-ajustes-grupo [grupo]="grupo" (actualizado)="grupoActualizado($event)" (salido)="grupoAbandonado($event)"
+		(cerrado)="cerrarAjustes()" />
+	}
 
 	@if (grupoInvitando(); as grupo) {
 	<app-invitar-amigos [grupo]="grupo" (invitados)="amigosInvitados($event)" (cerrado)="cerrarInvitarAmigos()" />

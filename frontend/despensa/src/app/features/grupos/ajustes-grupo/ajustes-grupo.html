@@ -1,0 +1,129 @@
+<dialog #dialog class="group-dialog settings-dialog" aria-labelledby="settings-title"
+	(close)="cerrado.emit()" (cancel)="alCancelar($event)" (click)="alPulsarFondo($event)">
+	<div class="group-dialog__panel">
+		<header class="group-dialog__header">
+			<div>
+				<p class="card-eyebrow group-dialog__group">{{ grupo().nombre }}</p>
+				<h2 id="settings-title">Ajustes del grupo</h2>
+			</div>
+			<button class="close-button" type="button" aria-label="Cerrar" [disabled]="ocupado()" (click)="cerrar()">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</header>
+
+		<div class="group-dialog__body">
+			<!-- Datos del grupo -->
+			<section class="settings-section" aria-labelledby="settings-data-title">
+				<h3 id="settings-data-title">Nombre y descripción</h3>
+				<form class="settings-form" (submit)="guardar($event)" novalidate>
+					<div class="form-field">
+						<label class="form-label" for="ajustes-nombre">Nombre</label>
+						<input #nombreInput class="form-control" id="ajustes-nombre" name="nombre" type="text"
+							maxlength="50" autocomplete="off" required [value]="nombre()" [disabled]="isSaving()"
+							[attr.aria-invalid]="saveError() ? true : null" aria-describedby="ajustes-guardar-mensaje"
+							(input)="alEscribir('nombre', $event)" />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="ajustes-descripcion">
+							Descripción <span class="optional">(opcional)</span>
+						</label>
+						<textarea class="form-control" id="ajustes-descripcion" name="descripcion" rows="2"
+							maxlength="255" placeholder="¿Para qué es este grupo?" [value]="descripcion()"
+							[disabled]="isSaving()" (input)="alEscribir('descripcion', $event)"></textarea>
+					</div>
+					<div class="settings-form__footer">
+						<p id="ajustes-guardar-mensaje" class="message" aria-live="polite"
+							[class.message--error]="saveError()" [class.message--success]="saveSuccess()">
+							{{ saveError() || saveSuccess() }}
+						</p>
+						<button class="button-primary" type="submit" [disabled]="isSaving() || !hayCambios()">
+							{{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
+						</button>
+					</div>
+				</form>
+			</section>
+
+			<!-- Invitaciones pendientes -->
+			<section class="settings-section" aria-labelledby="settings-invitations-title">
+				<h3 id="settings-invitations-title">Invitaciones pendientes</h3>
+				@if (isLoadingInvitaciones()) {
+				<p class="empty-state" role="status">Cargando invitaciones...</p>
+				} @else if (invitacionesError()) {
+				<div class="error-state" role="alert">
+					<p>{{ invitacionesError() }}</p>
+					<button class="button-secondary" type="button" (click)="cargarInvitaciones()">Reintentar</button>
+				</div>
+				} @else if (invitaciones().length === 0) {
+				<p class="empty-state">No hay invitaciones pendientes. Cuando invites a alguien aparecerá aquí hasta que responda.</p>
+				} @else {
+				<ul class="pending-list">
+					@for (invitacion of invitaciones(); track invitacion.invitacionId) {
+					<li class="pending-item">
+						<span class="dialog-avatar" aria-hidden="true">{{ iniciales(invitacion.invitado) }}</span>
+						<span class="pending-item__details">
+							<strong>{{ nombreCompleto(invitacion.invitado) }}</strong>
+							<span>Invitación enviada por {{ quienInvito(invitacion) }}</span>
+						</span>
+						<button class="button-secondary pending-item__cancel" type="button"
+							[disabled]="cancelando() === invitacion.invitacionId"
+							[attr.aria-label]="'Cancelar la invitación a ' + nombreCompleto(invitacion.invitado)"
+							(click)="cancelarInvitacion(invitacion)">
+							{{ cancelando() === invitacion.invitacionId ? 'Cancelando...' : 'Cancelar' }}
+						</button>
+					</li>
+					}
+				</ul>
+				}
+				<p class="message message--error settings-section__error" aria-live="polite">{{ cancelError() }}</p>
+			</section>
+
+			<!-- Salir del grupo -->
+			<section class="settings-section leave-zone" aria-labelledby="settings-leave-title">
+				<h3 id="settings-leave-title">Salir del grupo</h3>
+				@if (!confirmandoSalida()) {
+				<p class="settings-section__note">
+					@if (soyUltimoMiembro()) {
+					Eres el único miembro: si sales, el grupo se borrará{{ textoListas() }}.
+					} @else {
+					Dejarás de ver sus listas. Podrás volver si alguien del grupo te invita de nuevo.
+					}
+				</p>
+				<button #salirButton class="button-danger-outline" type="button" (click)="pedirConfirmacionSalida()">
+					Salir del grupo
+				</button>
+				} @else {
+				<div class="leave-confirm" role="group" aria-labelledby="leave-confirm-text">
+					<p id="leave-confirm-text" class="leave-confirm__text">
+						@if (soyUltimoMiembro()) {
+						<strong>¿Salir y borrar «{{ grupo().nombre }}»?</strong>
+						Eres el único miembro, así que el grupo se borrará{{ textoListas() }} y sus productos.
+						No se puede deshacer.
+						} @else {
+						<strong>¿Seguro que quieres salir de «{{ grupo().nombre }}»?</strong>
+						Dejarás de ver sus listas hasta que alguien te vuelva a invitar.
+						}
+					</p>
+					<p class="message message--error" aria-live="polite">{{ leaveError() }}</p>
+					<div class="leave-confirm__actions">
+						<button #quedarmeButton class="button-secondary" type="button" [disabled]="isLeaving()"
+							(click)="descartarSalida()">No, quedarme</button>
+						<button class="button-danger" type="button" [disabled]="isLeaving()" (click)="salir()">
+							@if (isLeaving()) {
+							Saliendo...
+							} @else if (soyUltimoMiembro()) {
+							Sí, salir y borrar
+							} @else {
+							Sí, salir
+							}
+						</button>
+					</div>
+				</div>
+				}
+			</section>
+		</div>
+
+		<footer class="group-dialog__actions">
+			<button class="button-secondary" type="button" [disabled]="ocupado()" (click)="cerrar()">Cerrar</button>
+		</footer>
+	</div>
+</dialog>

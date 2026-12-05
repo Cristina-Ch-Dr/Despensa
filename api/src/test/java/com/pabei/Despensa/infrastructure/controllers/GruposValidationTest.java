@@ -2,6 +2,7 @@ package com.pabei.Despensa.infrastructure.controllers;
 
 import com.pabei.Despensa.domain.dto.GrupoResponse;
 import com.pabei.Despensa.domain.exceptions.GrupoConflictoException;
+import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
 import com.pabei.Despensa.domain.ports.GruposPort;
 import com.pabei.Despensa.infrastructure.exceptions.ApiExceptionHandler;
 import com.pabei.Despensa.infrastructure.security.UsuarioActualArgumentResolver;
@@ -17,12 +18,14 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.util.List;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -119,5 +122,62 @@ class GruposValidationTest {
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Ya perteneces a un grupo llamado \"Casa\"."));
+    }
+
+    @Test
+    void editarGrupoValidoDevuelveElGrupoActualizado() throws Exception {
+        when(gruposPort.editarGrupo(5L, 1L, "Piso", "Compartido")).thenReturn(
+                new GrupoResponse(5L, "Piso", "Compartido", null, List.of(), 0)
+        );
+
+        mockMvc.perform(put("/api/grupos/5")
+                        .contentType("application/json")
+                        .content("""
+                                {"nombre": "Piso", "descripcion": "Compartido"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Piso"));
+    }
+
+    @Test
+    void editarGrupoSinNombreDevuelve400YErrorDeCampo() throws Exception {
+        mockMvc.perform(put("/api/grupos/5")
+                        .contentType("application/json")
+                        .content("""
+                                {"nombre": "", "descripcion": "%s"}
+                                """.formatted("b".repeat(256))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errores.length()").value(2));
+
+        verifyNoInteractions(gruposPort);
+    }
+
+    @Test
+    void editarGrupoConIdNoPositivoDevuelve400() throws Exception {
+        mockMvc.perform(put("/api/grupos/0")
+                        .contentType("application/json")
+                        .content("""
+                                {"nombre": "Piso"}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(gruposPort);
+    }
+
+    @Test
+    void salirDelGrupoDevuelve204() throws Exception {
+        mockMvc.perform(post("/api/grupos/5/salir"))
+                .andExpect(status().isNoContent());
+
+        verify(gruposPort).salirDelGrupo(5L, 1L);
+    }
+
+    @Test
+    void salirDeUnGrupoAjenoDevuelve403() throws Exception {
+        doThrow(new GrupoNoAutorizadoException("Solo los miembros del grupo pueden modificarlo."))
+                .when(gruposPort).salirDelGrupo(5L, 1L);
+
+        mockMvc.perform(post("/api/grupos/5/salir"))
+                .andExpect(status().isForbidden());
     }
 }

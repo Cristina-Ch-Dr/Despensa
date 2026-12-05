@@ -21,6 +21,9 @@ export interface CrearGrupoRequest {
     descripcion: string | null;
 }
 
+/** Cuerpo de PUT /api/grupos/{grupoId}: mismas reglas que al crear. */
+export type EditarGrupoRequest = CrearGrupoRequest;
+
 /** Cuerpo de POST /api/grupos/{grupoId}/invitaciones. */
 export interface InvitarAmigosRequest {
     amigosIds: number[];

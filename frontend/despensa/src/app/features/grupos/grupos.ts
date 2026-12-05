@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { GrupoResponse, InvitacionGrupoResponse, MiembroGrupo } from '../../core/models/grupo';
 import { GruposService } from '../../core/services/grupos.service';
+import { AjustesGrupo, SalidaGrupo } from './ajustes-grupo/ajustes-grupo';
 import { InvitacionesRecibidas, InvitacionRespondida } from './invitaciones-recibidas/invitaciones-recibidas';
 import { InvitarAmigos } from './invitar-amigos/invitar-amigos';
 
@@ -18,7 +19,7 @@ import { InvitarAmigos } from './invitar-amigos/invitar-amigos';
 const MAX_AVATARES = 4;
 
 @Component({
-  imports: [InvitacionesRecibidas, InvitarAmigos],
+  imports: [AjustesGrupo, InvitacionesRecibidas, InvitarAmigos],
   selector: 'app-grupos',
   styleUrl: './grupos.css',
   templateUrl: './grupos.html',
@@ -40,6 +41,8 @@ export class Grupos implements OnInit {
   protected readonly successMessage = signal('');
   /** Grupo cuyo diálogo de "Invitar amigos" está abierto. */
   protected readonly grupoInvitando = signal<GrupoResponse | null>(null);
+  /** Grupo cuyo diálogo de "Ajustes" está abierto. */
+  protected readonly grupoAjustes = signal<GrupoResponse | null>(null);
   /** Botón que abrió el diálogo, para devolverle el foco al cerrarlo. */
   private disparadorDialogo: HTMLElement | null = null;
 
@@ -124,6 +127,41 @@ export class Grupos implements OnInit {
   protected cerrarInvitarAmigos(): void {
     this.grupoInvitando.set(null);
     this.disparadorDialogo?.focus();
+    this.disparadorDialogo = null;
+  }
+
+  protected abrirAjustes(grupo: GrupoResponse, event: MouseEvent): void {
+    this.disparadorDialogo = event.currentTarget as HTMLElement;
+    this.successMessage.set('');
+    this.grupoAjustes.set(grupo);
+  }
+
+  protected grupoActualizado(actualizado: GrupoResponse): void {
+    this.grupos.update((grupos) =>
+      grupos.map((grupo) => (grupo.grupoId === actualizado.grupoId ? actualizado : grupo)),
+    );
+    // El diálogo compara el formulario con este grupo para saber si quedan cambios por guardar.
+    this.grupoAjustes.set(actualizado);
+  }
+
+  protected grupoAbandonado({ grupo, borrado }: SalidaGrupo): void {
+    this.grupos.update((grupos) => grupos.filter((actual) => actual.grupoId !== grupo.grupoId));
+    // El botón que abrió el diálogo desaparece con la tarjeta: el foco vuelve a "Nuevo grupo".
+    this.disparadorDialogo = null;
+    this.successMessage.set(
+      borrado
+        ? `Has salido de "${grupo.nombre}" y el grupo se ha borrado.`
+        : `Has salido de "${grupo.nombre}".`,
+    );
+  }
+
+  protected cerrarAjustes(): void {
+    this.grupoAjustes.set(null);
+    if (this.disparadorDialogo?.isConnected) {
+      this.disparadorDialogo.focus();
+    } else {
+      this.nuevoGrupoButton()?.nativeElement.focus();
+    }
     this.disparadorDialogo = null;
   }
 

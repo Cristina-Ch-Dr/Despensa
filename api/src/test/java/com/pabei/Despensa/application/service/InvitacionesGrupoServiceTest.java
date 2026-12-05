@@ -213,6 +213,53 @@ class InvitacionesGrupoServiceTest {
         assertThrows(InvitacionGrupoNoEncontradaException.class, () -> service.aceptarInvitacion(5L, 2L));
     }
 
+    @Test
+    void cualquierMiembroPuedeCancelarUnaInvitacionPendienteAunqueNoLaEnviara() {
+        Usuario ana = usuario(1L, "Ana");
+        Usuario bea = usuario(2L, "Bea");
+        Usuario carlos = usuario(3L, "Carlos");
+        Grupo casa = grupo(7L, ana);
+        casa.agregarMiembro(bea);
+        InvitacionGrupo invitacion = invitacion(10L, casa, ana, carlos);
+        when(invitacionGrupoRepository.findById(10L)).thenReturn(Optional.of(invitacion));
+
+        service.cancelarInvitacion(10L, 2L);
+
+        verify(invitacionGrupoRepository).delete(invitacion);
+        assertFalse(casa.getUsuarios().contains(carlos));
+    }
+
+    @Test
+    void cancelarInvitacionSinSerMiembroLanzaNoAutorizado() {
+        Usuario ana = usuario(1L, "Ana");
+        Usuario carlos = usuario(3L, "Carlos");
+        InvitacionGrupo invitacion = invitacion(10L, grupo(7L, ana), ana, carlos);
+        when(invitacionGrupoRepository.findById(10L)).thenReturn(Optional.of(invitacion));
+
+        // Ni siquiera la persona invitada: ella la rechaza, no la cancela.
+        assertThrows(GrupoNoAutorizadoException.class, () -> service.cancelarInvitacion(10L, 3L));
+        verify(invitacionGrupoRepository, never()).delete(any());
+    }
+
+    @Test
+    void cancelarInvitacionYaRespondidaLanzaConflicto() {
+        Usuario ana = usuario(1L, "Ana");
+        Usuario carlos = usuario(3L, "Carlos");
+        InvitacionGrupo invitacion = invitacion(10L, grupo(7L, ana), ana, carlos);
+        invitacion.setEstado(EstadoInvitacionGrupo.RECHAZADA);
+        when(invitacionGrupoRepository.findById(10L)).thenReturn(Optional.of(invitacion));
+
+        assertThrows(GrupoConflictoException.class, () -> service.cancelarInvitacion(10L, 1L));
+        verify(invitacionGrupoRepository, never()).delete(any());
+    }
+
+    @Test
+    void cancelarInvitacionInexistenteLanzaNoEncontrada() {
+        when(invitacionGrupoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(InvitacionGrupoNoEncontradaException.class, () -> service.cancelarInvitacion(99L, 1L));
+    }
+
     private Grupo grupo(Long id, Usuario creador) {
         Grupo grupo = new Grupo();
         grupo.setGrupoId(id);

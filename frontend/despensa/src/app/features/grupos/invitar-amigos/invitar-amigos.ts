@@ -30,7 +30,7 @@ interface Candidato {
 @Component({
   imports: [RouterLink],
   selector: 'app-invitar-amigos',
-  styleUrl: './invitar-amigos.css',
+  styleUrls: ['../dialogo-grupo.css', './invitar-amigos.css'],
   templateUrl: './invitar-amigos.html',
 })
 export class InvitarAmigos implements OnInit {
