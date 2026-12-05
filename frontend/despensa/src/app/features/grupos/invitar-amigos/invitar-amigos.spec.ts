@@ -107,7 +107,7 @@ describe('InvitarAmigos', () => {
     await cargar([carlos], [invitacion(carlos)]);
 
     expect(elemento().querySelector('button[type="submit"]')).toBeNull();
-    expect(elemento().querySelector('.invite-dialog__actions')?.textContent).toContain('Cerrar');
+    expect(elemento().querySelector('.group-dialog__actions')?.textContent).toContain('Cerrar');
   });
 
   it('avisa cuando todos los amigos ya están en el grupo', async () => {

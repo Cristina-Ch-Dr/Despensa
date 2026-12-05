@@ -232,17 +232,26 @@ textarea.form-control {
 	font-size: .8rem;
 }
 
-.invite-button {
+.group-card__actions {
+	display: grid;
+	gap: .5rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.card-button {
 	font-size: .85rem;
 	gap: .4rem;
 	min-height: 2.75rem;
 	padding: .45rem .9rem;
-	width: 100%;
 }
 
-.invite-button span {
+.card-button span {
 	font-size: 1.05rem;
 	line-height: 1;
+}
+
+.card-button svg {
+	flex: 0 0 auto;
 }
 
 @media (max-width: 760px) {

@@ -164,6 +164,50 @@ describe('Grupos', () => {
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.invite-button'));
   });
 
+  it('edita un grupo desde sus ajustes y actualiza la tarjeta', async () => {
+    cargarPagina([casa]);
+    await fixture.whenStable();
+
+    const boton = fixture.nativeElement.querySelector('.settings-button') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-label')).toBe('Ajustes de Casa');
+    boton.click();
+    await fixture.whenStable();
+    http.expectOne('/api/grupos/1/invitaciones').flush([]);
+    await fixture.whenStable();
+
+    const nombre = fixture.nativeElement.querySelector('#ajustes-nombre') as HTMLInputElement;
+    nombre.value = 'Piso';
+    nombre.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('dialog form') as HTMLFormElement)
+      .dispatchEvent(new SubmitEvent('submit', { cancelable: true }));
+    http.expectOne({ method: 'PUT', url: '/api/grupos/1' }).flush({ ...casa, nombre: 'Piso' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.group-card h3')?.textContent).toBe('Piso');
+    expect(fixture.nativeElement.querySelector('.settings-button')?.getAttribute('aria-label')).toBe('Ajustes de Piso');
+  });
+
+  it('al salir de un grupo lo quita del listado y lo avisa', async () => {
+    cargarPagina([casa]);
+    await fixture.whenStable();
+
+    (fixture.nativeElement.querySelector('.settings-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    http.expectOne('/api/grupos/1/invitaciones').flush([]);
+    await fixture.whenStable();
+    const botones = (): HTMLButtonElement[] => [...fixture.nativeElement.querySelectorAll('dialog button')];
+    botones().find((b) => b.textContent?.trim() === 'Salir del grupo')!.click();
+    await fixture.whenStable();
+    botones().find((b) => b.textContent?.trim() === 'Sí, salir')!.click();
+    http.expectOne({ method: 'POST', url: '/api/grupos/1/salir' }).flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
+    expect(texto()).toContain('Has salido de "Casa".');
+    expect(texto()).toContain('Todavía no perteneces a ningún grupo');
+  });
+
   it('al aceptar una invitación recibida recarga los grupos', async () => {
     const ana = casa.miembros[0];
     cargarPagina([], [{ ...invitacion(9, carlos), invitante: ana }]);
