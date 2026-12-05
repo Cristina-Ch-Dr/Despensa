@@ -7,32 +7,39 @@
 			<span>la despensa</span>
 		</a>
 		<p class="app-banner__message">Tu compra, en compañía.</p>
+
+		<div class="app-banner__actions">
+			<app-selector-tema />
+			<button class="app-banner__logout" type="button" (click)="logout()" aria-label="Cerrar sesión"
+				title="Cerrar sesión">
+				<span class="icono" [style.--icono]="logoutIcon" aria-hidden="true"></span>
+			</button>
+		</div>
 	</header>
 
 	<div class="app-layout__body">
-		<aside class="app-sidebar" aria-label="Navegación de la aplicación">
-			<p class="app-sidebar__heading">Accesos directos</p>
-			<nav aria-label="Páginas">
-				<ul class="app-sidebar__links">
-					@for (item of navigationItems; track item.route) {
-					<li>
-						<a [routerLink]="item.route" routerLinkActive="app-sidebar__link--active"
-							[routerLinkActiveOptions]="{ exact: item.exact }" ariaCurrentWhenActive="page"
-							class="app-sidebar__link">
-							<img class="app-sidebar__icon" [src]="item.icon" alt="" aria-hidden="true" />
-							{{ item.label }}
-						</a>
-					</li>
-					}
-				</ul>
-			</nav>
-			<div class="app-sidebar__bottom">
-				<button class="app-sidebar__link app-sidebar__logout" type="button" (click)="logout()">
-					<img class="app-sidebar__icon" src="/assets/icons/logout.svg" alt="" aria-hidden="true" />
+		<!-- En ordenador y tablet es una barra lateral; en móvil se convierte en una barra fija inferior. -->
+		<nav class="app-nav" aria-label="Navegación principal">
+			<p class="app-nav__heading">Accesos directos</p>
+			<ul class="app-nav__links">
+				@for (item of navigationItems; track item.route) {
+				<li>
+					<a [routerLink]="item.route" routerLinkActive="app-nav__link--active"
+						[routerLinkActiveOptions]="{ exact: item.exact }" ariaCurrentWhenActive="page"
+						class="app-nav__link">
+						<span class="icono app-nav__icon" [style.--icono]="item.icon" aria-hidden="true"></span>
+						<span class="app-nav__label">{{ item.label }}</span>
+					</a>
+				</li>
+				}
+			</ul>
+			<div class="app-nav__bottom">
+				<button class="app-nav__link app-nav__logout" type="button" (click)="logout()">
+					<span class="icono app-nav__icon" [style.--icono]="logoutIcon" aria-hidden="true"></span>
 					Cerrar sesión
 				</button>
 			</div>
-		</aside>
+		</nav>
 
 		<main class="app-content" id="main-content">
 			<router-outlet />

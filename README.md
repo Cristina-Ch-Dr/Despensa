@@ -140,7 +140,9 @@ cd frontend/despensa && npm test
 ### ✅ Hecho
 
 - Registro e inicio de sesión (backend, frontend y tests). El email identifica a cada usuario: es único y no distingue mayúsculas ni espacios.
-- Layout principal con barra lateral y cabecera.
+- Layout principal con cabecera y barra lateral en ordenador y tablet, y barra de navegación inferior en móvil.
+- Modo claro y oscuro: sigue al sistema y se puede fijar desde la cabecera (Claro / Oscuro / Sistema).
+- Diseño responsive revisado en móvil, tablet y ordenador.
 - Amigos: enviar, aceptar, rechazar y ver solicitudes, y ver la lista de amigos.
 - Modelo de datos de grupos, listas y productos.
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
@@ -150,9 +152,8 @@ cd frontend/despensa && npm test
 - [ ] Listas: crear listas dentro de un grupo y organizarlas por tienda.
 - [ ] Productos: añadir, editar y quitar productos de una lista (endpoints y pantalla).
 - [ ] Marcar productos como comprados durante la compra.
-- [ ] Autenticación con JWT y proteger los endpoints (ahora mismo la seguridad está abierta).
 - [ ] Perfil de usuario.
-- [ ] Diseño responsive para usarla cómodamente desde el móvil en el súper.
+- [ ] Modo compra en el móvil para usarla cómodamente en el súper.
 
 ---
 
