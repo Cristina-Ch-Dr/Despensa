@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { GrupoResponse, InvitacionGrupoResponse, MiembroGrupo } from '../../core/models/grupo';
 import { GruposService } from '../../core/services/grupos.service';
 import { AjustesGrupo, SalidaGrupo } from './ajustes-grupo/ajustes-grupo';
@@ -19,7 +20,7 @@ import { InvitarAmigos } from './invitar-amigos/invitar-amigos';
 const MAX_AVATARES = 4;
 
 @Component({
-  imports: [AjustesGrupo, InvitacionesRecibidas, InvitarAmigos],
+  imports: [AjustesGrupo, InvitacionesRecibidas, InvitarAmigos, RouterLink],
   selector: 'app-grupos',
   styleUrl: './grupos.css',
   templateUrl: './grupos.html',

@@ -1,0 +1,295 @@
+:host {
+	display: block;
+}
+
+.lists-page {
+	margin: 0 auto;
+	max-width: 68rem;
+}
+
+.back-link {
+	align-items: center;
+	border-radius: .25rem;
+	color: var(--green);
+	display: inline-flex;
+	font-size: .85rem;
+	font-weight: 700;
+	gap: .4rem;
+	margin: -.5rem 0 1rem -.25rem;
+	min-height: 2.75rem;
+	padding: 0 .25rem;
+	text-decoration: none;
+}
+
+.back-link:hover {
+	text-decoration: underline;
+}
+
+.lists-page__header {
+	align-items: flex-end;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	margin-bottom: 1.5rem;
+}
+
+.lists-page__title {
+	min-width: 0;
+}
+
+h1 {
+	font-size: clamp(2.25rem, 6vw, 4rem);
+	line-height: 1;
+	overflow-wrap: anywhere;
+}
+
+h2 {
+	font-size: 1.65rem;
+	line-height: 1.15;
+}
+
+h3 {
+	color: var(--forest);
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.2;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.page-intro {
+	color: var(--muted);
+	font-size: .9rem;
+	line-height: 1.6;
+	margin: .85rem 0 0;
+	max-width: 60ch;
+	overflow-wrap: anywhere;
+}
+
+.group-meta {
+	align-items: center;
+	color: var(--muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: .8rem;
+	gap: .6rem;
+	margin-top: 1rem;
+}
+
+.avatars {
+	display: inline-flex;
+}
+
+.count-badge,
+.avatar {
+	align-items: center;
+	background: var(--green-soft);
+	color: var(--forest);
+	display: inline-flex;
+	font-weight: 700;
+	justify-content: center;
+}
+
+.avatar {
+	border: 2px solid var(--paper);
+	border-radius: 50%;
+	font-size: .7rem;
+	height: 2rem;
+	width: 2rem;
+}
+
+.avatar + .avatar {
+	margin-left: -.45rem;
+}
+
+.avatar--more {
+	background: var(--surface-muted);
+	color: var(--muted);
+}
+
+.new-list-button {
+	flex: 0 0 auto;
+	font-size: .85rem;
+	min-height: 2.8rem;
+}
+
+.new-list-button span {
+	font-size: 1.15rem;
+	line-height: 1;
+}
+
+.message {
+	margin: 0;
+	min-height: 1em;
+}
+
+/* Región viva siempre presente para que el lector de pantalla anuncie el resultado de cada acción. */
+.page-success:not(:empty) {
+	margin: 0 0 1rem;
+}
+
+.error-state a {
+	text-decoration: none;
+}
+
+/* --- Listas --- */
+
+.section-heading {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+
+.count-badge {
+	border-radius: 999px;
+	height: 2rem;
+	min-width: 2rem;
+}
+
+.empty-lists {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .75rem;
+	justify-content: space-between;
+}
+
+.empty-lists p {
+	flex: 1 1 18rem;
+	line-height: 1.5;
+	margin: 0;
+}
+
+.lists-grid {
+	display: grid;
+	gap: .9rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.list-card {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: .5rem;
+	display: flex;
+	flex-direction: column;
+	gap: .6rem;
+	min-width: 0;
+	padding: 1.1rem 1.2rem;
+}
+
+/* Los eventos llevan una franja verde a la izquierda para distinguirlos de un vistazo. */
+.list-card--event {
+	border-left: 4px solid var(--green);
+	padding-left: calc(1.2rem - 3px);
+}
+
+.list-card__tags {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem .6rem;
+}
+
+.list-tag {
+	align-items: center;
+	background: var(--surface-muted);
+	border-radius: 999px;
+	color: var(--muted);
+	display: inline-flex;
+	font-size: .72rem;
+	font-weight: 700;
+	gap: .35rem;
+	letter-spacing: .04em;
+	padding: .2rem .6rem;
+	text-transform: uppercase;
+}
+
+.list-tag--event {
+	background: var(--green-soft);
+	color: var(--forest);
+}
+
+.list-date {
+	color: var(--forest);
+	font-size: .8rem;
+	font-weight: 700;
+}
+
+.list-date--past {
+	color: var(--muted);
+	font-weight: 500;
+	text-decoration: line-through;
+}
+
+.list-card__description {
+	color: var(--ink);
+	font-size: .85rem;
+	line-height: 1.5;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.list-card__footer {
+	align-items: flex-end;
+	border-top: 1px solid var(--line);
+	display: flex;
+	gap: .75rem;
+	justify-content: space-between;
+	margin-top: auto;
+	padding-top: .75rem;
+}
+
+.list-progress {
+	display: grid;
+	flex: 1 1 auto;
+	gap: .4rem;
+	min-width: 0;
+}
+
+.list-progress__text {
+	color: var(--muted);
+	font-size: .8rem;
+}
+
+.list-progress__bar {
+	background: var(--surface-muted);
+	border-radius: 999px;
+	display: block;
+	height: .35rem;
+	overflow: hidden;
+}
+
+.list-progress__bar span {
+	background: var(--green);
+	border-radius: inherit;
+	display: block;
+	height: 100%;
+	transition: width 240ms ease;
+}
+
+.card-button {
+	flex: 0 0 auto;
+	font-size: .85rem;
+	gap: .4rem;
+	padding: .45rem .9rem;
+}
+
+.card-button svg {
+	flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+	.lists-page__header {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.empty-lists button {
+		width: 100%;
+	}
+}

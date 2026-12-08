@@ -238,6 +238,12 @@ textarea.form-control {
 	grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* "Ver listas" es la acción principal de la tarjeta: ocupa toda la fila, encima de las demás. */
+.lists-link {
+	grid-column: 1 / -1;
+	text-decoration: none;
+}
+
 .card-button {
 	font-size: .85rem;
 	gap: .4rem;

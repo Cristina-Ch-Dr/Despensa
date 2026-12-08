@@ -21,6 +21,11 @@ export class GruposService {
     return this.http.get<GrupoResponse[]>(this.apiUrl);
   }
 
+  /** Un grupo del que el usuario es miembro (403 si no lo es, 404 si no existe). */
+  obtenerGrupo(grupoId: number): Observable<GrupoResponse> {
+    return this.http.get<GrupoResponse>(`${this.apiUrl}/${grupoId}`);
+  }
+
   crearGrupo(request: CrearGrupoRequest): Observable<GrupoResponse> {
     return this.http.post<GrupoResponse>(this.apiUrl, request);
   }

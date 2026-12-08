@@ -101,6 +101,11 @@
 					</span>
 				</div>
 				<div class="group-card__actions">
+					<a class="button-primary card-button lists-link" [routerLink]="['/app/grupos', grupo.grupoId]"
+						[attr.aria-label]="'Ver las listas de ' + grupo.nombre">
+						Ver listas
+						<span aria-hidden="true">&rarr;</span>
+					</a>
 					<button class="button-secondary card-button invite-button" type="button"
 						[attr.aria-label]="'Invitar amigos a ' + grupo.nombre" (click)="abrirInvitarAmigos(grupo, $event)">
 						<span aria-hidden="true">+</span> Invitar amigos
