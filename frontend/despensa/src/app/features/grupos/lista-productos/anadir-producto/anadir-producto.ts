@@ -1,0 +1,193 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { ProductoRequest, ProductoResponse, UnidadMedida } from '../../../../core/models/producto';
+import { ProductosService } from '../../../../core/services/productos.service';
+
+/** Mismos límites que la API: así el error se ve antes de enviar. */
+const MAX_NOMBRE = 100;
+const MAX_CANTIDAD = 9999;
+
+/** Unidades en el orden del desplegable, con el texto que ve el usuario. */
+const OPCIONES_UNIDAD: { valor: UnidadMedida; texto: string }[] = [
+  { valor: 'UNIDADES', texto: 'Unidades' },
+  { valor: 'KG', texto: 'kg' },
+  { valor: 'G', texto: 'g' },
+  { valor: 'L', texto: 'L' },
+  { valor: 'ML', texto: 'ml' },
+  { valor: 'PAQUETES', texto: 'Paquetes' },
+];
+
+type Campo = 'nombre' | 'cantidad' | 'unidad' | 'nota';
+
+/**
+ * Formulario para apuntar un producto en una lista. Pensado para ir rápido en el móvil: basta con
+ * escribir el nombre y pulsar Enter; cantidad, unidad y nota quedan en "Más detalles".
+ * Tras añadir, el formulario se vacía y el foco vuelve al nombre para seguir apuntando.
+ */
+@Component({
+  selector: 'app-anadir-producto',
+  styleUrl: './anadir-producto.css',
+  templateUrl: './anadir-producto.html',
+})
+export class AnadirProducto {
+  private readonly productosService = inject(ProductosService);
+  private readonly injector = inject(Injector);
+
+  readonly grupoId = input.required<number>();
+  readonly listaId = input.required<number>();
+  /** Se emite con el producto tal y como lo devuelve la API. */
+  readonly anadido = output<ProductoResponse>();
+  /** Se emite al empezar a escribir, para que la página quite el último mensaje de éxito. */
+  readonly editando = output<void>();
+
+  private readonly nombreInput = viewChild.required<ElementRef<HTMLInputElement>>('nombreInput');
+  private readonly cantidadInput = viewChild<ElementRef<HTMLInputElement>>('cantidadInput');
+
+  protected readonly opcionesUnidad = OPCIONES_UNIDAD;
+  protected readonly maxNombre = MAX_NOMBRE;
+
+  protected readonly nombre = signal('');
+  protected readonly cantidad = signal('');
+  protected readonly unidad = signal<UnidadMedida>('UNIDADES');
+  protected readonly nota = signal('');
+  protected readonly detallesAbiertos = signal(false);
+  protected readonly isSaving = signal(false);
+  protected readonly nombreError = signal('');
+  protected readonly cantidadError = signal('');
+  protected readonly saveError = signal('');
+
+  /** Resumen de los detalles puestos, para verlos aunque el panel esté cerrado. */
+  protected readonly resumenDetalles = computed(() => {
+    const partes: string[] = [];
+    if (this.cantidad().trim()) {
+      const unidad = OPCIONES_UNIDAD.find((opcion) => opcion.valor === this.unidad())?.texto ?? '';
+      partes.push(`${this.cantidad().trim()} ${unidad.toLowerCase()}`);
+    }
+    if (this.nota().trim()) {
+      partes.push('con nota');
+    }
+    return partes.join(', ');
+  });
+
+  protected alEscribir(campo: Campo, event: Event): void {
+    const valor = (event.target as HTMLInputElement | HTMLSelectElement).value;
+    if (campo === 'unidad') {
+      this.unidad.set(valor as UnidadMedida);
+    } else {
+      this[campo].set(valor);
+    }
+    if (campo === 'nombre') {
+      this.nombreError.set('');
+    }
+    if (campo === 'cantidad') {
+      this.cantidadError.set('');
+    }
+    this.saveError.set('');
+    this.editando.emit();
+  }
+
+  protected alternarDetalles(): void {
+    this.detallesAbiertos.update((abiertos) => !abiertos);
+  }
+
+  protected anadir(event: SubmitEvent): void {
+    event.preventDefault();
+    if (this.isSaving()) {
+      return;
+    }
+    const nombre = this.nombre().trim().replace(/\s+/g, ' ');
+    const cantidad = this.leerCantidad();
+    this.nombreError.set(nombre ? '' : 'Escribe qué hay que comprar.');
+    if (!nombre) {
+      this.nombreInput().nativeElement.focus();
+      return;
+    }
+    if (cantidad === undefined) {
+      this.detallesAbiertos.set(true);
+      afterNextRender(() => this.cantidadInput()?.nativeElement.focus(), { injector: this.injector });
+      return;
+    }
+
+    const request: ProductoRequest = {
+      nombre,
+      cantidad,
+      unidad: cantidad === null ? null : this.unidad(),
+      nota: this.nota().trim() || null,
+    };
+    this.isSaving.set(true);
+    this.saveError.set('');
+    this.productosService.anadirProducto(this.grupoId(), this.listaId(), request).subscribe({
+      next: (producto) => {
+        this.isSaving.set(false);
+        this.vaciar();
+        this.anadido.emit(producto);
+        this.enfocarNombre();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isSaving.set(false);
+        if (error.status === 409) {
+          this.nombreError.set(`"${nombre}" ya está apuntado y sin comprar.`);
+          this.enfocarNombre();
+          return;
+        }
+        this.saveError.set(this.mensajeError(error));
+      },
+    });
+  }
+
+  /** Tras una petición el campo sigue deshabilitado hasta el siguiente render: se enfoca después. */
+  private enfocarNombre(): void {
+    afterNextRender(() => this.nombreInput().nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** null si no hay cantidad, el número si es válido y undefined (con el error puesto) si no lo es. */
+  private leerCantidad(): number | null | undefined {
+    const texto = this.cantidad().trim().replace(',', '.');
+    if (!texto) {
+      this.cantidadError.set('');
+      return null;
+    }
+    const valor = Number(texto);
+    let error = '';
+    if (!Number.isFinite(valor) || valor <= 0) {
+      error = 'La cantidad debe ser un número mayor que cero.';
+    } else if (valor > MAX_CANTIDAD) {
+      error = `La cantidad no puede ser mayor que ${MAX_CANTIDAD}.`;
+    } else if (!/^\d+(\.\d{1,3})?$/.test(texto)) {
+      error = 'La cantidad admite como mucho 3 decimales.';
+    }
+    this.cantidadError.set(error);
+    return error ? undefined : valor;
+  }
+
+  /** Se queda la unidad elegida y el panel como estaba: al apuntar varias cosas suelen repetirse. */
+  private vaciar(): void {
+    this.nombre.set('');
+    this.cantidad.set('');
+    this.nota.set('');
+  }
+
+  private mensajeError(error: HttpErrorResponse): string {
+    if (error.status === 403) {
+      return 'Ya no formas parte de este grupo.';
+    }
+    if (error.status === 404) {
+      return 'Esta lista ya no existe.';
+    }
+    if (error.status === 400 && typeof error.error?.detail === 'string') {
+      return error.error.detail;
+    }
+    return 'No hemos podido añadir el producto. Inténtalo de nuevo.';
+  }
+}

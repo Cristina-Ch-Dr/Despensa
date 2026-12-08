@@ -108,6 +108,15 @@ describe('ListasGrupo', () => {
     expect((tarjetas[1].querySelector('.list-progress__bar span') as HTMLElement).style.width).toBe('60%');
   });
 
+  it('cada tarjeta enlaza con la página de su lista', async () => {
+    await abrir();
+    await cargar([lista({ listaId: 3, nombre: 'Limpieza' })]);
+
+    const enlace = elemento().querySelector<HTMLAnchorElement>('.list-card h3 a');
+    expect(enlace?.getAttribute('href')).toBe('/app/grupos/7/listas/3');
+    expect(enlace?.textContent).toBe('Limpieza');
+  });
+
   it('tacha la fecha de los eventos que ya han pasado', async () => {
     await abrir();
     await cargar([lista({ nombre: 'Cumple', tipo: 'EVENTO', fechaEvento: dentroDe(-3) })]);

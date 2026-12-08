@@ -90,7 +90,8 @@
 					</span>
 					}
 				</div>
-				<h3>{{ lista.nombre }}</h3>
+				<h3><a class="list-card__link" [routerLink]="['/app/grupos', grupo.grupoId, 'listas', lista.listaId]">{{
+						lista.nombre }}</a></h3>
 				@if (lista.descripcion) {
 				<p class="list-card__description">{{ lista.descripcion }}</p>
 				}

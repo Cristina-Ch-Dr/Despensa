@@ -1,5 +1,5 @@
 import { GrupoResumen } from "./grupo";
-import { ProductoDto } from "./producto";
+import { ProductoResponse } from "./producto";
 
 /** COMPRA es la compra habitual; EVENTO, algo puntual con fecha opcional (una barbacoa, un cumpleaños). */
 export type TipoLista = 'COMPRA' | 'EVENTO';
@@ -31,7 +31,7 @@ export interface ListaDto {
     descripcion?: string;
     fechaCreacion: string;
     grupo?: GrupoResumen;        // referencia al grupo (resumen)
-    productos?: ProductoDto[];   // pendientes primero, luego los comprados
+    productos?: ProductoResponse[];   // pendientes primero, luego los comprados
 }
 
 export interface ListaResumen {

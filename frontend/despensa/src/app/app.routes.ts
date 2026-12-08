@@ -22,6 +22,11 @@ export const routes: Routes = [
 					import('./features/grupos/listas-grupo/listas-grupo').then((module) => module.ListasGrupo),
 			},
 			{
+				path: 'grupos/:grupoId/listas/:listaId',
+				loadComponent: () =>
+					import('./features/grupos/lista-productos/lista-productos').then((module) => module.ListaProductos),
+			},
+			{
 				path: 'amigos/solicitudes',
 				loadComponent: () => import('./features/amigos/solicitudes/solicitudes').then((module) => module.Solicitudes),
 			},
