@@ -20,7 +20,7 @@
 | **Usuario** | La persona registrada en la app. |
 | **Amigos** | Usuarios con los que has conectado mediante una solicitud de amistad. Puedes invitarlos a tus grupos. |
 | **Grupo** | Un hogar o un conjunto de personas que comparten compras (por ejemplo: *Casa*, *Piso de Madrid*, *Viaje de verano*). Todos sus miembros tienen el mismo poder: cualquiera puede editarlo, invitar a sus amigos (que entran al aceptar la invitación) o cancelar una invitación pendiente. Cada uno puede salir cuando quiera; si sale el último miembro, el grupo se borra con sus listas. |
-| **Lista** | Una lista de la compra dentro de un grupo (por ejemplo: *Compra semanal*, *Mercadona*, *Limpieza*). |
+| **Lista** | Una lista dentro de un grupo. Puede ser de **compra** (la habitual: *Compra semanal*, *Mercadona*, *Limpieza*) o un **evento** puntual con fecha opcional (*Barbacoa del sábado*, *Cumpleaños de Leo*). Su nombre no se repite dentro del grupo y cualquier miembro puede crearla, editarla o borrarla. |
 | **Producto** | Algo apuntado en una lista: nombre, cantidad y unidad opcionales y una nota. Guarda quién lo añadió y, cuando se compra, quién lo compró y cuándo. |
 
 ---
@@ -123,6 +123,7 @@ cd frontend/despensa && npm test
 | `POST` | `/api/amigos/solicitudes/{id}/rechazar` | Rechazar una solicitud |
 | `DELETE` | `/api/amigos/solicitudes/{id}` | Cancelar o eliminar una solicitud |
 | `GET` | `/api/grupos` | Ver mis grupos |
+| `GET` | `/api/grupos/{id}` | Ver un grupo del que soy miembro |
 | `POST` | `/api/grupos` | Crear un grupo |
 | `PUT` | `/api/grupos/{id}` | Editar el nombre y la descripción de un grupo |
 | `POST` | `/api/grupos/{id}/salir` | Salir de un grupo (si eras el último miembro, el grupo se borra) |
@@ -132,6 +133,10 @@ cd frontend/despensa && npm test
 | `POST` | `/api/grupos/invitaciones/{id}/aceptar` | Aceptar una invitación y entrar en el grupo |
 | `POST` | `/api/grupos/invitaciones/{id}/rechazar` | Rechazar una invitación |
 | `DELETE` | `/api/grupos/invitaciones/{id}` | Cancelar una invitación pendiente (cualquier miembro del grupo) |
+| `GET` | `/api/grupos/{id}/listas` | Ver las listas de un grupo con el recuento de sus productos (primero los próximos eventos) |
+| `POST` | `/api/grupos/{id}/listas` | Crear una lista de compra o un evento |
+| `PUT` | `/api/grupos/{id}/listas/{listaId}` | Editar el nombre, la descripción, el tipo o la fecha de una lista |
+| `DELETE` | `/api/grupos/{id}/listas/{listaId}` | Borrar una lista con sus productos |
 
 ---
 
@@ -146,10 +151,10 @@ cd frontend/despensa && npm test
 - Amigos: enviar, aceptar, rechazar y ver solicitudes, y ver la lista de amigos.
 - Modelo de datos de grupos, listas y productos.
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
+- Listas: página de cada grupo con sus listas de compra y eventos, y crear, editar y borrar listas.
 
 ### 🛠️ Pendiente
 
-- [ ] Listas: crear listas dentro de un grupo y organizarlas por tienda.
 - [ ] Productos: añadir, editar y quitar productos de una lista (endpoints y pantalla).
 - [ ] Marcar productos como comprados durante la compra.
 - [ ] Perfil de usuario.

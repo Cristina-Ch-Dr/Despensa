@@ -1,0 +1,106 @@
+<dialog #dialog class="group-dialog list-dialog" aria-labelledby="list-dialog-title"
+	(close)="cerrado.emit()" (cancel)="alCancelar($event)" (click)="alPulsarFondo($event)">
+	<div class="group-dialog__panel">
+		<header class="group-dialog__header">
+			<div>
+				<p class="card-eyebrow group-dialog__group">{{ grupo().nombre }}</p>
+				<h2 id="list-dialog-title">{{ editando() ? 'Editar lista' : 'Nueva lista' }}</h2>
+			</div>
+			<button class="close-button" type="button" aria-label="Cerrar" [disabled]="ocupado()" (click)="cerrar()">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</header>
+
+		<div class="group-dialog__body">
+			<form id="list-form" class="list-form" (submit)="guardar($event)" novalidate>
+				<div class="form-field">
+					<label class="form-label" for="lista-nombre">Nombre</label>
+					<input #nombreInput class="form-control" id="lista-nombre" name="nombre" type="text" maxlength="50"
+						autocomplete="off" required placeholder="Compra semanal, Barbacoa del sábado..." [value]="nombre()"
+						[disabled]="isSaving()" [attr.aria-invalid]="saveError() ? true : null"
+						aria-describedby="lista-guardar-mensaje" (input)="alEscribir('nombre', $event)" />
+				</div>
+
+				<fieldset class="type-options" [disabled]="isSaving()">
+					<legend class="form-label">Tipo</legend>
+					<label class="type-option">
+						<input type="radio" name="tipo" value="COMPRA" [checked]="tipo() === 'COMPRA'"
+							(change)="alElegirTipo('COMPRA')" />
+						<span class="type-option__box">
+							<strong>Compra</strong>
+							<span>La de siempre: semanal, del mes, de limpieza...</span>
+						</span>
+					</label>
+					<label class="type-option">
+						<input type="radio" name="tipo" value="EVENTO" [checked]="tipo() === 'EVENTO'"
+							(change)="alElegirTipo('EVENTO')" />
+						<span class="type-option__box">
+							<strong>Evento</strong>
+							<span>Algo puntual: una barbacoa, un cumpleaños, una cena...</span>
+						</span>
+					</label>
+				</fieldset>
+
+				@if (tipo() === 'EVENTO') {
+				<div class="form-field date-field">
+					<label class="form-label" for="lista-fecha">
+						Fecha del evento <span class="optional">(opcional)</span>
+					</label>
+					<input class="form-control" id="lista-fecha" name="fechaEvento" type="date" [value]="fechaEvento()"
+						[disabled]="isSaving()" (input)="alEscribir('fechaEvento', $event)" />
+				</div>
+				}
+
+				<div class="form-field">
+					<label class="form-label" for="lista-descripcion">
+						Descripción <span class="optional">(opcional)</span>
+					</label>
+					<textarea class="form-control" id="lista-descripcion" name="descripcion" rows="2" maxlength="255"
+						placeholder="¿Para qué es esta lista?" [value]="descripcion()" [disabled]="isSaving()"
+						(input)="alEscribir('descripcion', $event)"></textarea>
+				</div>
+
+				<p id="lista-guardar-mensaje" class="message message--error" aria-live="polite">{{ saveError() }}</p>
+			</form>
+
+			@if (lista(); as lista) {
+			<section class="delete-zone" aria-labelledby="delete-title">
+				<h3 id="delete-title">Borrar lista</h3>
+				@if (!confirmandoBorrado()) {
+				<p class="delete-zone__note">Se borra para todo el grupo, con todos sus productos.</p>
+				<button #borrarButton class="button-danger-outline" type="button" [disabled]="isSaving()"
+					(click)="pedirConfirmacionBorrado()">Borrar lista</button>
+				} @else {
+				<div class="delete-confirm" role="group" aria-labelledby="delete-confirm-text">
+					<p id="delete-confirm-text" class="delete-confirm__text">
+						<strong>¿Borrar «{{ lista.nombre }}»?</strong>
+						{{ textoProductosABorrar() }} No se puede deshacer.
+					</p>
+					<p class="message message--error" aria-live="polite">{{ deleteError() }}</p>
+					<div class="delete-confirm__actions">
+						<button #mantenerButton class="button-secondary" type="button" [disabled]="isDeleting()"
+							(click)="descartarBorrado()">No, mantenerla</button>
+						<button class="button-danger" type="button" [disabled]="isDeleting()" (click)="borrar()">
+							{{ isDeleting() ? 'Borrando...' : 'Sí, borrar' }}
+						</button>
+					</div>
+				</div>
+				}
+			</section>
+			}
+		</div>
+
+		<footer class="group-dialog__actions">
+			<button class="button-secondary" type="button" [disabled]="ocupado()" (click)="cerrar()">Cancelar</button>
+			<button class="button-primary" type="submit" form="list-form" [disabled]="ocupado()">
+				@if (isSaving()) {
+				Guardando...
+				} @else if (editando()) {
+				Guardar cambios
+				} @else {
+				Crear lista
+				}
+			</button>
+		</footer>
+	</div>
+</dialog>

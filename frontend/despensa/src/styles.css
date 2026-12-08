@@ -163,6 +163,52 @@ a:focus-visible {
 	outline-offset: 3px;
 }
 
+/* Acciones que borran o sacan de algo: relleno para confirmar, con borde para proponer. */
+.button-danger,
+.button-danger-outline {
+	align-items: center;
+	border-radius: .25rem;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-weight: 700;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: .5rem 1rem;
+	transition: background 160ms ease, color 160ms ease;
+}
+
+.button-danger {
+	background: var(--danger-strong);
+	border: 1px solid var(--danger-strong);
+	color: var(--on-primary);
+}
+
+.button-danger:not(:disabled):hover {
+	background: var(--danger-strong-hover);
+}
+
+.button-danger-outline {
+	background: var(--surface);
+	border: 1px solid var(--danger);
+	color: var(--danger);
+}
+
+.button-danger-outline:hover {
+	background: var(--danger-soft);
+}
+
+.button-danger:focus-visible,
+.button-danger-outline:focus-visible {
+	outline: 3px solid var(--danger);
+	outline-offset: 3px;
+}
+
+.button-danger:disabled {
+	cursor: wait;
+	opacity: .7;
+}
+
 .button-primary:disabled,
 .button-secondary:disabled {
 	cursor: wait;

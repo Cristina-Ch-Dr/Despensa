@@ -65,6 +65,14 @@ describe('Grupos', () => {
     expect(fixture.nativeElement.querySelectorAll('.avatar').length).toBe(2);
   });
 
+  it('enlaza cada grupo con la página de sus listas', async () => {
+    cargarPagina([casa]);
+    await fixture.whenStable();
+
+    const enlace = fixture.nativeElement.querySelector('[aria-label="Ver las listas de Casa"]') as HTMLAnchorElement;
+    expect(enlace.getAttribute('href')).toBe('/app/grupos/1');
+  });
+
   it('muestra un estado vacío si el usuario no tiene grupos', async () => {
     cargarPagina([]);
     await fixture.whenStable();
