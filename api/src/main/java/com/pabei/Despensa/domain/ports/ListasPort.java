@@ -13,6 +13,9 @@ public interface ListasPort {
     /** Primero los próximos eventos, por fecha; después el resto, de la más reciente a la más antigua. */
     List<ListaResponse> listarListas(Long grupoId, Long usuarioId);
 
+    /** Una lista del grupo con el recuento de sus productos. */
+    ListaResponse verLista(Long grupoId, Long listaId, Long usuarioId);
+
     ListaResponse crearLista(Long grupoId, Long usuarioId, ListaRequest request);
 
     ListaResponse editarLista(Long grupoId, Long listaId, Long usuarioId, ListaRequest request);

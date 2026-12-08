@@ -36,6 +36,15 @@ public class ListasController {
         return listasPort.listarListas(grupoId, usuarioId);
     }
 
+    @GetMapping("/{listaId}")
+    public ListaResponse verLista(
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID del grupo debe ser un número positivo.") Long grupoId,
+            @PathVariable @Positive(message = "El ID de la lista debe ser un número positivo.") Long listaId
+    ) {
+        return listasPort.verLista(grupoId, listaId, usuarioId);
+    }
+
     @PostMapping
     public ResponseEntity<ListaResponse> crearLista(
             @UsuarioActual Long usuarioId,

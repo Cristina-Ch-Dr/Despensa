@@ -55,6 +55,14 @@ public class ListasService implements ListasPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public ListaResponse verLista(Long grupoId, Long listaId, Long usuarioId) {
+        comprobarMiembro(grupoId, usuarioId);
+        Lista lista = buscarLista(grupoId, listaId);
+        return mapearLista(lista, recuentoDe(listaId));
+    }
+
+    @Override
     public ListaResponse crearLista(Long grupoId, Long usuarioId, ListaRequest request) {
         Grupo grupo = comprobarMiembro(grupoId, usuarioId);
 
@@ -81,10 +89,7 @@ public class ListasService implements ListasPort {
 
         aplicarDatos(lista, nombre, request);
         Lista guardada = listaRepository.save(lista);
-        RecuentoProductos recuento = productoRepository.contarPorLista(List.of(listaId)).stream()
-                .findFirst()
-                .orElse(null);
-        return mapearLista(guardada, recuento);
+        return mapearLista(guardada, recuentoDe(listaId));
     }
 
     @Override
@@ -112,6 +117,12 @@ public class ListasService implements ListasPort {
         return lista.getTipo() == TipoLista.EVENTO
                 && lista.getFechaEvento() != null
                 && !lista.getFechaEvento().isBefore(hoy);
+    }
+
+    private RecuentoProductos recuentoDe(Long listaId) {
+        return productoRepository.contarPorLista(List.of(listaId)).stream()
+                .findFirst()
+                .orElse(null);
     }
 
     private Grupo comprobarMiembro(Long grupoId, Long usuarioId) {

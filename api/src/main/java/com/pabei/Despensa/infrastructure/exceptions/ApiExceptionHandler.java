@@ -9,6 +9,7 @@ import com.pabei.Despensa.domain.exceptions.InvitacionGrupoInvalidaException;
 import com.pabei.Despensa.domain.exceptions.InvitacionGrupoNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.ListaConflictoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
+import com.pabei.Despensa.domain.exceptions.ProductoConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
@@ -52,7 +53,8 @@ public class ApiExceptionHandler {
             UsuarioYaExisteException.class,
             SolicitudAmistadConflictoException.class,
             GrupoConflictoException.class,
-            ListaConflictoException.class
+            ListaConflictoException.class,
+            ProductoConflictoException.class
     })
     public ProblemDetail manejarConflicto(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.CONFLICT, exception.getMessage(), request);
