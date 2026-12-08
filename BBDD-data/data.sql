@@ -24,12 +24,13 @@ INSERT INTO grupo (grupo_id, nombre, descripcion, fecha_creacion) VALUES
 (3, 'Viaje', 'Grupo para el viaje de verano', NOW());
 
 -- Insertar Listas
-INSERT INTO lista (lista_id, nombre, descripcion, grupo_id, fecha_creacion) VALUES
-(1, 'Compra semanal', 'Productos para la semana', 1, NOW()),
-(2, 'Desayuno', 'Productos para el desayuno', 1, NOW()),
-(3, 'Limpieza', 'Productos de limpieza', 1, NOW()),
-(4, 'Material de oficina', 'Útiles y material para la oficina', 2, NOW()),
-(5, 'Comida de viaje', 'Snacks y bebidas para el viaje', 3, NOW());
+-- tipo: COMPRA (la compra habitual) o EVENTO (algo puntual); fecha_evento solo en los eventos y es opcional.
+INSERT INTO lista (lista_id, nombre, descripcion, tipo, fecha_evento, grupo_id, fecha_creacion) VALUES
+(1, 'Compra semanal', 'Productos para la semana', 'COMPRA', NULL, 1, NOW()),
+(2, 'Desayuno', 'Productos para el desayuno', 'COMPRA', NULL, 1, NOW()),
+(3, 'Limpieza', 'Productos de limpieza', 'COMPRA', NULL, 1, NOW()),
+(4, 'Material de oficina', 'Útiles y material para la oficina', 'COMPRA', NULL, 2, NOW()),
+(5, 'Comida de viaje', 'Snacks y bebidas para el viaje', 'EVENTO', CURRENT_DATE + 14, 3, NOW());
 
 -- Insertar relaciones Usuario-Grupo (usuario_grupo)
 INSERT INTO usuario_grupo (usuario_id, grupo_id) VALUES

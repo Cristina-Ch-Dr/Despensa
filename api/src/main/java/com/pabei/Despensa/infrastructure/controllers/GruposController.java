@@ -32,6 +32,14 @@ public class GruposController {
         return gruposPort.listarGrupos(usuarioId);
     }
 
+    @GetMapping("/{grupoId}")
+    public GrupoResponse obtenerGrupo(
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID del grupo debe ser un número positivo.") Long grupoId
+    ) {
+        return gruposPort.obtenerGrupo(grupoId, usuarioId);
+    }
+
     @PostMapping
     public ResponseEntity<GrupoResponse> crearGrupo(
             @UsuarioActual Long usuarioId,

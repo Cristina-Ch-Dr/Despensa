@@ -7,6 +7,8 @@ import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
 import com.pabei.Despensa.domain.exceptions.GrupoNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.InvitacionGrupoInvalidaException;
 import com.pabei.Despensa.domain.exceptions.InvitacionGrupoNoEncontradaException;
+import com.pabei.Despensa.domain.exceptions.ListaConflictoException;
+import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
@@ -39,7 +41,8 @@ public class ApiExceptionHandler {
             UsuarioNoEncontradoException.class,
             SolicitudAmistadNoEncontradaException.class,
             GrupoNoEncontradoException.class,
-            InvitacionGrupoNoEncontradaException.class
+            InvitacionGrupoNoEncontradaException.class,
+            ListaNoEncontradaException.class
     })
     public ProblemDetail manejarNoEncontrado(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.NOT_FOUND, exception.getMessage(), request);
@@ -48,7 +51,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler({
             UsuarioYaExisteException.class,
             SolicitudAmistadConflictoException.class,
-            GrupoConflictoException.class
+            GrupoConflictoException.class,
+            ListaConflictoException.class
     })
     public ProblemDetail manejarConflicto(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.CONFLICT, exception.getMessage(), request);

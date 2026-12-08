@@ -11,6 +11,9 @@ import java.util.List;
 public interface GruposPort {
     List<GrupoResponse> listarGrupos(Long usuarioId);
 
+    /** Un grupo concreto; solo lo pueden ver sus miembros. */
+    GrupoResponse obtenerGrupo(Long grupoId, Long usuarioId);
+
     GrupoResponse crearGrupo(Long creadorId, String nombre, String descripcion);
 
     GrupoResponse editarGrupo(Long grupoId, Long usuarioId, String nombre, String descripcion);

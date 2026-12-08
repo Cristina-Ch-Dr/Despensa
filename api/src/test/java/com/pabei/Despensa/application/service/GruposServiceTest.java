@@ -126,6 +126,26 @@ class GruposServiceTest {
     }
 
     @Test
+    void obtenerGrupoDevuelveElGrupoASusMiembros() {
+        Usuario ana = usuario(1L, "Ana");
+        Grupo casa = grupo(7L, "Casa", ana);
+        casa.agregarLista(new Lista());
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(casa));
+
+        GrupoResponse response = gruposService.obtenerGrupo(7L, 1L);
+
+        assertEquals("Casa", response.getNombre());
+        assertEquals(1, response.getNumeroListas());
+    }
+
+    @Test
+    void obtenerGrupoDelQueNoSoyMiembroLanzaNoAutorizado() {
+        when(grupoRepository.findById(7L)).thenReturn(Optional.of(grupo(7L, "Casa", usuario(1L, "Ana"))));
+
+        assertThrows(GrupoNoAutorizadoException.class, () -> gruposService.obtenerGrupo(7L, 2L));
+    }
+
+    @Test
     void editarGrupoCambiaNombreYDescripcionLimpios() {
         Usuario ana = usuario(1L, "Ana");
         Grupo casa = grupo(7L, "Casa", ana);

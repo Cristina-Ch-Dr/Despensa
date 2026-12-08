@@ -69,6 +69,18 @@ class GruposValidationTest {
     }
 
     @Test
+    void obtenerGrupoDevuelveElGrupoYSinSerMiembroDa403() throws Exception {
+        when(gruposPort.obtenerGrupo(5L, 1L)).thenReturn(new GrupoResponse(5L, "Casa", null, null, List.of(), 2));
+        when(gruposPort.obtenerGrupo(6L, 1L)).thenThrow(new GrupoNoAutorizadoException("Solo los miembros del grupo pueden verlo."));
+
+        mockMvc.perform(get("/api/grupos/5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.numeroListas").value(2));
+        mockMvc.perform(get("/api/grupos/6"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void crearGrupoValidoDevuelve201() throws Exception {
         when(gruposPort.crearGrupo(1L, "Casa", "La compra de casa")).thenReturn(
                 new GrupoResponse(5L, "Casa", "La compra de casa", null, List.of(), 0)

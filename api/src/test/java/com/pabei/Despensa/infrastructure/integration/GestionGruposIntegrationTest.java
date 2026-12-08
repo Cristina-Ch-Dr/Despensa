@@ -142,7 +142,7 @@ class GestionGruposIntegrationTest {
         Long grupoId = crearGrupo(tokenAna, "Viaje").longValue();
         invitar(tokenAna, grupoId.intValue(), beaId);
 
-        // Todavía no hay endpoints de listas: se crean directamente con los repositorios.
+        // Todavía no hay endpoints de productos: la lista y su producto se crean con los repositorios.
         Grupo grupo = grupoRepository.findById(grupoId).orElseThrow();
         Lista lista = new Lista();
         lista.setNombre("Barbacoa");

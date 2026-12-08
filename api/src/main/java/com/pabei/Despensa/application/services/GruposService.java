@@ -41,6 +41,12 @@ public class GruposService implements GruposPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public GrupoResponse obtenerGrupo(Long grupoId, Long usuarioId) {
+        return mapearGrupo(buscarGrupoDelMiembro(grupoId, usuarioId, "Solo los miembros del grupo pueden verlo."));
+    }
+
+    @Override
     public GrupoResponse crearGrupo(Long creadorId, String nombre, String descripcion) {
         Usuario creador = usuarioRepository.findById(creadorId)
                 .orElseThrow(() -> new UsuarioNoEncontradoException(creadorId.toString()));
@@ -90,12 +96,16 @@ public class GruposService implements GruposPort {
     }
 
     private Grupo buscarGrupoDelMiembro(Long grupoId, Long usuarioId) {
+        return buscarGrupoDelMiembro(grupoId, usuarioId, "Solo los miembros del grupo pueden modificarlo.");
+    }
+
+    private Grupo buscarGrupoDelMiembro(Long grupoId, Long usuarioId, String mensajeNoMiembro) {
         Grupo grupo = grupoRepository.findById(grupoId)
                 .orElseThrow(() -> new GrupoNoEncontradoException(grupoId));
         boolean esMiembro = grupo.getUsuarios().stream()
                 .anyMatch(miembro -> usuarioId.equals(miembro.getUsuarioId()));
         if (!esMiembro) {
-            throw new GrupoNoAutorizadoException("Solo los miembros del grupo pueden modificarlo.");
+            throw new GrupoNoAutorizadoException(mensajeNoMiembro);
         }
         return grupo;
     }

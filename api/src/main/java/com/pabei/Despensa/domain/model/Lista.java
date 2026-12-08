@@ -4,8 +4,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,15 @@ public class Lista {
 
     private String nombre;
     private String descripcion;
+
+    /** Con valor por defecto en la BD para que ddl-auto=update pueda añadir la columna a listas ya existentes. */
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'COMPRA'")
+    @Column(nullable = false, length = 20)
+    private TipoLista tipo = TipoLista.COMPRA;
+
+    /** Día del evento. Solo tiene sentido en listas de tipo {@link TipoLista#EVENTO} y es opcional. */
+    private LocalDate fechaEvento;
 
     @CreationTimestamp
     private LocalDateTime fechaCreacion;
