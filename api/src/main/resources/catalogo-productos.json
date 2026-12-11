@@ -1,0 +1,71 @@
+{
+  "Frutas": [
+    "Manzanas", "Peras", "Plátanos", "Naranjas", "Mandarinas", "Limones", "Fresas", "Uvas",
+    "Melón", "Sandía", "Piña", "Kiwis", "Melocotones", "Cerezas", "Aguacates", "Mango",
+    "Arándanos", "Frambuesas", "Ciruelas", "Nectarinas"
+  ],
+  "Verduras y hortalizas": [
+    "Tomates", "Lechuga", "Cebollas", "Ajos", "Patatas", "Zanahorias", "Pimientos rojos",
+    "Pimientos verdes", "Calabacín", "Berenjena", "Pepino", "Brócoli", "Coliflor", "Espinacas",
+    "Champiñones", "Puerros", "Judías verdes", "Calabaza", "Apio", "Rúcula", "Canónigos",
+    "Perejil", "Cilantro", "Albahaca", "Boniato", "Espárragos", "Alcachofas", "Col"
+  ],
+  "Carne": [
+    "Pechugas de pollo", "Muslos de pollo", "Pollo entero", "Carne picada", "Filetes de ternera",
+    "Lomo de cerdo", "Chuletas de cerdo", "Costillas de cerdo", "Hamburguesas", "Salchichas",
+    "Pavo en filetes", "Cordero", "Conejo", "Albóndigas"
+  ],
+  "Pescado y marisco": [
+    "Salmón", "Merluza", "Bacalao", "Atún fresco", "Sardinas", "Boquerones", "Dorada", "Lubina",
+    "Gambas", "Langostinos", "Mejillones", "Calamares", "Sepia", "Pulpo", "Palitos de cangrejo"
+  ],
+  "Charcutería y quesos": [
+    "Jamón serrano", "Jamón cocido", "Pavo en lonchas", "Chorizo", "Salchichón", "Lomo embuchado",
+    "Bacon", "Queso en lonchas", "Queso rallado", "Queso curado", "Queso fresco", "Queso de cabra",
+    "Mozzarella", "Queso de untar"
+  ],
+  "Lácteos y huevos": [
+    "Leche", "Leche sin lactosa", "Bebida de avena", "Bebida de soja", "Yogures naturales",
+    "Yogures de sabores", "Yogur griego", "Mantequilla", "Nata para cocinar", "Nata para montar",
+    "Huevos", "Kéfir", "Natillas", "Flan"
+  ],
+  "Panadería y desayuno": [
+    "Pan", "Pan de molde", "Pan integral", "Barra de pan", "Tostadas", "Cereales", "Copos de avena",
+    "Galletas", "Magdalenas", "Café", "Café molido", "Cápsulas de café", "Té", "Infusiones",
+    "Cacao en polvo", "Mermelada", "Miel", "Crema de cacao", "Bizcocho"
+  ],
+  "Despensa": [
+    "Arroz", "Arroz integral", "Macarrones", "Espaguetis", "Fideos", "Lentejas", "Garbanzos",
+    "Alubias", "Harina", "Azúcar", "Sal", "Aceite de oliva", "Aceite de girasol", "Vinagre",
+    "Tomate frito", "Tomate triturado", "Atún en lata", "Sardinas en lata", "Maíz dulce",
+    "Aceitunas", "Pimienta", "Pimentón", "Orégano", "Caldo de pollo", "Caldo de verduras",
+    "Mayonesa", "Ketchup", "Mostaza", "Salsa de soja", "Levadura", "Pan rallado", "Quinoa",
+    "Cuscús", "Frutos secos", "Pasas", "Chocolate", "Gazpacho"
+  ],
+  "Congelados": [
+    "Guisantes congelados", "Verduras congeladas", "Patatas fritas congeladas", "Pizza",
+    "Helado", "Varitas de merluza", "Croquetas", "Empanadillas", "Hielo", "Masa de hojaldre"
+  ],
+  "Bebidas": [
+    "Agua", "Agua con gas", "Zumo de naranja", "Refrescos", "Cerveza", "Cerveza sin alcohol",
+    "Vino tinto", "Vino blanco", "Cava", "Tónica", "Bebida isotónica"
+  ],
+  "Aperitivos": [
+    "Patatas fritas", "Nachos", "Palomitas", "Almendras", "Pistachos", "Cacahuetes", "Guacamole",
+    "Hummus"
+  ],
+  "Limpieza": [
+    "Lavavajillas", "Detergente", "Suavizante", "Lejía", "Friegasuelos", "Limpiacristales",
+    "Desengrasante", "Estropajos", "Bayetas", "Bolsas de basura", "Papel de cocina",
+    "Papel de aluminio", "Papel film", "Pastillas para el lavavajillas", "Quitagrasas", "Ambientador"
+  ],
+  "Higiene personal": [
+    "Papel higiénico", "Champú", "Acondicionador", "Gel de ducha", "Jabón de manos", "Pasta de dientes",
+    "Cepillo de dientes", "Desodorante", "Compresas", "Tampones", "Toallitas", "Pañuelos",
+    "Crema hidratante", "Protector solar", "Cuchillas de afeitar", "Algodón", "Bastoncillos"
+  ],
+  "Bebés y mascotas": [
+    "Pañales", "Toallitas de bebé", "Potitos", "Pienso para perro",
+    "Pienso para gato", "Arena para gato", "Latas para gato"
+  ]
+}
