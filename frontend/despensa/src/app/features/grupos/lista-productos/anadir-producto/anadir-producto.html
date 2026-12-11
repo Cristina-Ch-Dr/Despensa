@@ -1,11 +1,37 @@
 <form class="add-product" (submit)="anadir($event)" novalidate aria-labelledby="add-product-title">
 	<h2 id="add-product-title" class="visually-hidden">Añadir un producto</h2>
 	<div class="add-product__row">
-		<label class="visually-hidden" for="producto-nombre">Producto</label>
-		<input #nombreInput class="form-control add-product__name" id="producto-nombre" name="nombre" type="text"
-			[maxLength]="maxNombre" autocomplete="off" enterkeyhint="done" placeholder="¿Qué hace falta? Leche, pan..."
-			[value]="nombre()" [disabled]="isSaving()" [attr.aria-invalid]="nombreError() ? true : null"
-			[attr.aria-describedby]="nombreError() ? 'producto-nombre-error' : null" (input)="alEscribir('nombre', $event)" />
+		<div class="add-product__field">
+			<label class="visually-hidden" for="producto-nombre">Producto</label>
+			<input #nombreInput class="form-control add-product__name" id="producto-nombre" name="nombre" type="text"
+				[maxLength]="maxNombre" autocomplete="off" enterkeyhint="done" placeholder="¿Qué hace falta? Leche, pan..."
+				role="combobox" aria-autocomplete="list" aria-controls="producto-sugerencias"
+				[attr.aria-expanded]="sugerenciasAbiertas()" [attr.aria-activedescendant]="idSugerenciaActiva()"
+				[value]="nombre()" [disabled]="isSaving()" [attr.aria-invalid]="nombreError() ? true : null"
+				[attr.aria-describedby]="nombreError() ? 'producto-nombre-error' : null" (input)="alEscribir('nombre', $event)"
+				(keydown)="alPulsarTeclaEnNombre($event)" (blur)="cerrarSugerencias()" />
+			<ul id="producto-sugerencias" class="suggestions" role="listbox" aria-label="Sugerencias"
+				[hidden]="!sugerenciasAbiertas()" (mousedown)="mantenerFoco($event)">
+				@for (sugerencia of sugerencias(); track sugerencia.nombre; let i = $index) {
+				<li class="suggestion" role="option" [id]="'producto-sugerencia-' + i"
+					[class.suggestion--active]="i === sugerenciaActiva()" [attr.aria-selected]="i === sugerenciaActiva()"
+					(click)="elegirSugerencia(sugerencia)">
+					<span class="suggestion__name">{{ sugerencia.partes.antes }}<strong>{{ sugerencia.partes.coincide
+							}}</strong>{{ sugerencia.partes.despues }}</span>
+					@if (sugerencia.origen === 'HISTORIAL') {
+					<span class="suggestion__origin" title="Ya lo habéis apuntado antes">
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+							stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+							<path d="M3 3v5h5M12 7v5l3 2" />
+						</svg>
+						<span class="suggestion__origin-text">Ya apuntado antes</span>
+					</span>
+					}
+				</li>
+				}
+			</ul>
+		</div>
 		<button class="button-primary add-product__submit" type="submit" [disabled]="isSaving()">
 			<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
 				stroke-width="2.5" stroke-linecap="round">
@@ -14,6 +40,7 @@
 			<span>{{ isSaving() ? 'Añadiendo...' : 'Añadir' }}</span>
 		</button>
 	</div>
+	<p class="visually-hidden" aria-live="polite">{{ avisoSugerencias() }}</p>
 	@if (nombreError()) {
 	<p id="producto-nombre-error" class="field-error" role="alert">{{ nombreError() }}</p>
 	}

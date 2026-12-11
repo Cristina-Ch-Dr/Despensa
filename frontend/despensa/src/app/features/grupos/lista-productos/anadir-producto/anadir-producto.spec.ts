@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductoResponse } from '../../../../core/models/producto';
+import { ProductoResponse, SugerenciaProducto } from '../../../../core/models/producto';
 import { AnadirProducto } from './anadir-producto';
 
 describe('AnadirProducto', () => {
@@ -154,5 +154,144 @@ describe('AnadirProducto', () => {
     await fixture.whenStable();
 
     expect(elemento().querySelector('.form-error')?.textContent).toContain('No hemos podido añadir el producto');
+  });
+
+  describe('sugerencias al escribir', () => {
+    const URL_SUGERENCIAS = '/api/grupos/7/listas/3/productos/sugerencias';
+    const SUGERENCIAS: SugerenciaProducto[] = [
+      { nombre: 'Leche de avena', origen: 'HISTORIAL' },
+      { nombre: 'Leche', origen: 'CATALOGO' },
+      { nombre: 'Lechuga', origen: 'CATALOGO' },
+    ];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function nombre(): HTMLInputElement {
+      return elemento().querySelector<HTMLInputElement>('#producto-nombre')!;
+    }
+
+    function opciones(): HTMLElement[] {
+      return Array.from(elemento().querySelectorAll<HTMLElement>('[role="option"]'));
+    }
+
+    function pulsar(tecla: string): KeyboardEvent {
+      const evento = new KeyboardEvent('keydown', { key: tecla, cancelable: true });
+      nombre().dispatchEvent(evento);
+      return evento;
+    }
+
+    /** Escribe, deja pasar la espera y responde con las sugerencias dadas. */
+    async function escribirYSugerir(texto: string, sugerencias = SUGERENCIAS): Promise<void> {
+      escribir('#producto-nombre', texto);
+      vi.advanceTimersByTime(300);
+      http.expectOne((peticion) => peticion.url === URL_SUGERENCIAS).flush(sugerencias);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    it('espera a que se deje de teclear y pide una sola vez lo último escrito', async () => {
+      escribir('#producto-nombre', 'le');
+      vi.advanceTimersByTime(200);
+      escribir('#producto-nombre', 'lec');
+      vi.advanceTimersByTime(299);
+      http.expectNone((peticion) => peticion.url === URL_SUGERENCIAS);
+
+      vi.advanceTimersByTime(1);
+      const peticion = http.expectOne((p) => p.url === URL_SUGERENCIAS);
+      expect(peticion.request.params.get('texto')).toBe('lec');
+      peticion.flush(SUGERENCIAS);
+      fixture.detectChanges();
+
+      expect(opciones().map((opcion) => opcion.textContent?.trim())).toEqual([
+        expect.stringContaining('Leche de avena'),
+        'Leche',
+        'Lechuga',
+      ]);
+      expect(nombre().getAttribute('aria-expanded')).toBe('true');
+      expect(opciones()[0].querySelector('strong')?.textContent).toBe('Lec');
+      expect(opciones()[0].querySelector('.suggestion__origin')).not.toBeNull();
+      expect(opciones()[1].querySelector('.suggestion__origin')).toBeNull();
+    });
+
+    it('con menos de 2 letras no pide nada y cierra lo que hubiera abierto', async () => {
+      await escribirYSugerir('le');
+      escribir('#producto-nombre', ' l ');
+      fixture.detectChanges();
+      vi.advanceTimersByTime(300);
+
+      http.expectNone((peticion) => peticion.url === URL_SUGERENCIAS);
+      expect(opciones()).toEqual([]);
+      expect(nombre().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('al pulsar una sugerencia rellena el nombre y la cierra sin añadir todavía', async () => {
+      await escribirYSugerir('lec');
+      opciones()[1].click();
+      fixture.detectChanges();
+
+      expect(nombre().value).toBe('Leche');
+      expect(opciones()).toEqual([]);
+      expect(document.activeElement).toBe(nombre());
+      http.expectNone('/api/grupos/7/listas/3/productos');
+    });
+
+    it('se elige con las flechas y Enter, y Escape la cierra', async () => {
+      await escribirYSugerir('lec');
+
+      pulsar('ArrowDown');
+      pulsar('ArrowDown');
+      fixture.detectChanges();
+      expect(nombre().getAttribute('aria-activedescendant')).toBe('producto-sugerencia-1');
+      expect(opciones()[1].getAttribute('aria-selected')).toBe('true');
+
+      pulsar('ArrowUp');
+      pulsar('ArrowUp');
+      fixture.detectChanges();
+      expect(nombre().getAttribute('aria-activedescendant')).toBe('producto-sugerencia-2');
+
+      const enter = pulsar('Enter');
+      fixture.detectChanges();
+      expect(enter.defaultPrevented).toBe(true);
+      expect(nombre().value).toBe('Lechuga');
+      http.expectNone('/api/grupos/7/listas/3/productos');
+
+      await escribirYSugerir('lech');
+      pulsar('Escape');
+      fixture.detectChanges();
+      expect(opciones()).toEqual([]);
+    });
+
+    it('Enter sin ninguna marcada añade lo escrito', async () => {
+      await escribirYSugerir('lec');
+
+      expect(pulsar('Enter').defaultPrevented).toBe(false);
+    });
+
+    it('al añadir se cancela la búsqueda pendiente', () => {
+      escribir('#producto-nombre', 'Leche');
+      elemento().querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+      vi.advanceTimersByTime(300);
+
+      http.expectNone((peticion) => peticion.url === URL_SUGERENCIAS);
+      http.expectOne('/api/grupos/7/listas/3/productos').flush(respuesta({}));
+    });
+
+    it('si la búsqueda falla no muestra nada ni ningún error', async () => {
+      escribir('#producto-nombre', 'lec');
+      vi.advanceTimersByTime(300);
+      http
+        .expectOne((peticion) => peticion.url === URL_SUGERENCIAS)
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      fixture.detectChanges();
+
+      expect(opciones()).toEqual([]);
+      expect(elemento().querySelector('.form-error')).toBeNull();
+    });
   });
 });

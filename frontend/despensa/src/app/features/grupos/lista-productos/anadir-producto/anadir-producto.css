@@ -17,11 +17,84 @@
 	gap: .6rem;
 }
 
-.add-product__name {
+/* Envuelve el nombre para que las sugerencias se abran justo debajo y con su mismo ancho. */
+.add-product__field {
 	flex: 1 1 auto;
-	min-height: 2.75rem;
 	min-width: 0;
+	position: relative;
+}
+
+.add-product__name {
+	min-height: 2.75rem;
 	padding: .55rem .8rem;
+	width: 100%;
+}
+
+/* Desplegable de sugerencias: flota sobre la lista de productos sin moverla. */
+.suggestions {
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
+	border-radius: .5rem;
+	box-shadow: var(--card-shadow);
+	left: 0;
+	list-style: none;
+	margin: .3rem 0 0;
+	/* Con el teclado del móvil abierto queda poco alto: que no tape más de un 40 % de la pantalla. */
+	max-height: min(22rem, 40vh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: .3rem;
+	position: absolute;
+	right: 0;
+	top: 100%;
+	z-index: 20;
+}
+
+.suggestions[hidden] {
+	display: none;
+}
+
+.suggestion {
+	align-items: center;
+	border-radius: .35rem;
+	color: var(--ink);
+	cursor: pointer;
+	display: flex;
+	gap: .75rem;
+	justify-content: space-between;
+	min-height: 2.75rem;
+	padding: .45rem .7rem;
+}
+
+.suggestion:hover,
+.suggestion--active {
+	background: var(--green-soft);
+}
+
+.suggestion--active {
+	box-shadow: inset 3px 0 0 var(--green);
+}
+
+.suggestion__name {
+	font-weight: 400;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.suggestion__name strong {
+	color: var(--forest);
+	font-weight: 700;
+}
+
+.suggestion__origin {
+	align-items: center;
+	color: var(--muted);
+	display: inline-flex;
+	flex: 0 0 auto;
+	font-size: .75rem;
+	font-weight: 600;
+	gap: .3rem;
+	white-space: nowrap;
 }
 
 .add-product__submit {
@@ -116,6 +189,19 @@
 	.details__error {
 		grid-column: 1 / -1;
 		order: 1;
+	}
+}
+
+@media (max-width: 560px) {
+	/* En el móvil basta con el icono; el texto se queda para los lectores de pantalla. */
+	.suggestion__origin-text {
+		clip: rect(0, 0, 0, 0);
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
 	}
 }
 
