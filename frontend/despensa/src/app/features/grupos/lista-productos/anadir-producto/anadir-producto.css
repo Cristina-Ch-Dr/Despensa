@@ -1,18 +1,20 @@
 :host {
 	display: block;
-	margin-bottom: 1.25rem;
 }
 
+/* Tarjeta flotante: la coloca la página de la lista (barra fija abajo). */
 .add-product {
-	background: var(--surface);
+	background: var(--surface-raised);
 	border: 1px solid var(--line);
-	border-radius: .5rem;
+	border-radius: .75rem;
+	box-shadow: var(--float-shadow);
 	display: grid;
-	gap: .5rem;
-	padding: 1rem;
+	gap: .35rem;
+	padding: .75rem;
 }
 
 .add-product__row {
+	align-items: center;
 	display: flex;
 	gap: .6rem;
 }
@@ -30,15 +32,16 @@
 	width: 100%;
 }
 
-/* Desplegable de sugerencias: flota sobre la lista de productos sin moverla. */
+/* Desplegable de sugerencias: la barra está abajo, así que se abre hacia arriba, sobre la lista. */
 .suggestions {
 	background: var(--surface-raised);
 	border: 1px solid var(--line);
 	border-radius: .5rem;
 	box-shadow: var(--card-shadow);
+	bottom: 100%;
 	left: 0;
 	list-style: none;
-	margin: .3rem 0 0;
+	margin: 0 0 .3rem;
 	/* Con el teclado del móvil abierto queda poco alto: que no tape más de un 40 % de la pantalla. */
 	max-height: min(22rem, 40vh);
 	overflow-y: auto;
@@ -46,7 +49,6 @@
 	padding: .3rem;
 	position: absolute;
 	right: 0;
-	top: 100%;
 	z-index: 20;
 }
 
@@ -118,7 +120,7 @@
 	font-weight: 700;
 	gap: .3rem;
 	justify-self: start;
-	min-height: 2.75rem;
+	min-height: 2.25rem;
 	padding: 0 .25rem;
 	margin-left: -.25rem;
 }
@@ -207,21 +209,6 @@
 
 @media (max-width: 380px) {
 	.add-product {
-		padding: .85rem;
-	}
-
-	/* En pantallas muy estrechas el botón se queda en el icono para dejar sitio al nombre. */
-	.add-product__submit span {
-		clip: rect(0, 0, 0, 0);
-		clip-path: inset(50%);
-		height: 1px;
-		overflow: hidden;
-		position: absolute;
-		white-space: nowrap;
-		width: 1px;
-	}
-
-	.add-product__submit {
-		padding: .5rem .8rem;
+		padding: .6rem;
 	}
 }

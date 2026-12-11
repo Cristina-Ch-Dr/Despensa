@@ -51,11 +51,6 @@ h3 {
 	padding: .5rem 1rem;
 }
 
-.new-group-button span {
-	font-size: 1.15rem;
-	line-height: 1;
-}
-
 /* --- Formulario de creación --- */
 
 .groups-card {
@@ -251,14 +246,6 @@ textarea.form-control {
 	padding: .45rem .9rem;
 }
 
-.card-button span {
-	font-size: 1.05rem;
-	line-height: 1;
-}
-
-.card-button svg {
-	flex: 0 0 auto;
-}
 
 @media (max-width: 760px) {
 	.new-group {

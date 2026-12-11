@@ -12,7 +12,7 @@
 			<app-selector-tema />
 			<button class="app-banner__logout" type="button" (click)="logout()" aria-label="Cerrar sesión"
 				title="Cerrar sesión">
-				<span class="icono" [style.--icono]="logoutIcon" aria-hidden="true"></span>
+				<span class="icono icono--logout" aria-hidden="true"></span>
 			</button>
 		</div>
 	</header>
@@ -27,7 +27,7 @@
 					<a [routerLink]="item.route" routerLinkActive="app-nav__link--active"
 						[routerLinkActiveOptions]="{ exact: item.exact }" ariaCurrentWhenActive="page"
 						class="app-nav__link">
-						<span class="icono app-nav__icon" [style.--icono]="item.icon" aria-hidden="true"></span>
+						<span class="icono app-nav__icon" [class]="item.icono" aria-hidden="true"></span>
 						<span class="app-nav__label">{{ item.label }}</span>
 					</a>
 				</li>
@@ -35,7 +35,7 @@
 			</ul>
 			<div class="app-nav__bottom">
 				<button class="app-nav__link app-nav__logout" type="button" (click)="logout()">
-					<span class="icono app-nav__icon" [style.--icono]="logoutIcon" aria-hidden="true"></span>
+					<span class="icono app-nav__icon icono--logout" aria-hidden="true"></span>
 					Cerrar sesión
 				</button>
 			</div>

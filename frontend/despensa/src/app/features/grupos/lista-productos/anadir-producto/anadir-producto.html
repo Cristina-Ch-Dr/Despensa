@@ -20,11 +20,7 @@
 							}}</strong>{{ sugerencia.partes.despues }}</span>
 					@if (sugerencia.origen === 'HISTORIAL') {
 					<span class="suggestion__origin" title="Ya lo habéis apuntado antes">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-							stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-							<path d="M3 3v5h5M12 7v5l3 2" />
-						</svg>
+						<span class="icono icono--xs icono--history" aria-hidden="true"></span>
 						<span class="suggestion__origin-text">Ya apuntado antes</span>
 					</span>
 					}
@@ -32,12 +28,10 @@
 				}
 			</ul>
 		</div>
-		<button class="button-primary add-product__submit" type="submit" [disabled]="isSaving()">
-			<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-				stroke-width="2.5" stroke-linecap="round">
-				<path d="M12 5v14M5 12h14" />
-			</svg>
-			<span>{{ isSaving() ? 'Añadiendo...' : 'Añadir' }}</span>
+		<button class="button-round button-round--primary add-product__submit" type="submit" [disabled]="isSaving()"
+			[attr.aria-label]="isSaving() ? 'Añadiendo el producto...' : 'Añadir el producto'"
+			[attr.title]="isSaving() ? null : 'Añadir'">
+			<span class="icono icono--flecha-derecha" aria-hidden="true"></span>
 		</button>
 	</div>
 	<p class="visually-hidden" aria-live="polite">{{ avisoSugerencias() }}</p>
@@ -47,10 +41,7 @@
 
 	<button class="details-toggle" type="button" aria-controls="producto-detalles"
 		[attr.aria-expanded]="detallesAbiertos()" (click)="alternarDetalles()">
-		<svg class="details-toggle__icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none"
-			stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-			<path d="m9 6 6 6-6 6" />
-		</svg>
+		<span class="icono icono--sm icono--chevron-right details-toggle__icon" aria-hidden="true"></span>
 		Más detalles
 		@if (!detallesAbiertos() && resumenDetalles()) {
 		<span class="details-toggle__summary">({{ resumenDetalles() }})</span>

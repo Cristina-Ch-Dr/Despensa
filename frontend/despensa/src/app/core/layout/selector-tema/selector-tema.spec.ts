@@ -32,6 +32,14 @@ describe('SelectorTema', () => {
     expect(radio('sistema').checked).toBe(true);
   });
 
+  it('usa los iconos del catálogo para cada opción', () => {
+    const iconos = Array.from(elemento.querySelectorAll('label .icono')).map((icono) => icono.className);
+
+    expect(iconos[0]).toContain('icono--light-mode');
+    expect(iconos[1]).toContain('icono--dark-mode');
+    expect(iconos[2]).toContain('icono--contrast');
+  });
+
   it('cambia el tema al elegir una opción', async () => {
     radio('oscuro').click();
     await fixture.whenStable();
