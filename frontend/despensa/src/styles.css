@@ -32,6 +32,8 @@
 	--focus-ring: 0 0 0 3px light-dark(rgb(71 101 53 / 15%), rgb(156 196 127 / 25%));
 	--focus-ring-danger: 0 0 0 3px light-dark(rgb(198 40 40 / 15%), rgb(255 138 128 / 25%));
 	--card-shadow: 0 1.5rem 4rem light-dark(rgb(36 52 28 / 8%), rgb(0 0 0 / 35%));
+	/* Sombra de lo que flota sobre la página (la barra para apuntar productos). */
+	--float-shadow: 0 .25rem 1.5rem light-dark(rgb(36 52 28 / 16%), rgb(0 0 0 / 55%));
 	--font-body: 'DM Sans', sans-serif;
 	--font-display: 'Fraunces', Georgia, serif;
 	color: var(--ink);
@@ -304,6 +306,138 @@ a:focus-visible {
 	-webkit-mask: var(--icono) center / contain no-repeat;
 	mask: var(--icono) center / contain no-repeat;
 	width: 1.25rem;
+}
+
+/* Tamaños más pequeños para iconos que acompañan a un texto corto o a una etiqueta. */
+.icono--sm {
+	height: 1rem;
+	width: 1rem;
+}
+
+.icono--xs {
+	height: .875rem;
+	width: .875rem;
+}
+
+/*
+ * Catálogo de iconos (Material Symbols Rounded, en assets/icons). Cada clase solo indica el fichero;
+ * el color lo pone el texto que lo rodea. Uso: <span class="icono icono--mas" aria-hidden="true"></span>
+ */
+.icono--ajustes {
+	--icono: url(/assets/icons/ajustes.svg);
+}
+
+.icono--amigos {
+	--icono: url(/assets/icons/amigos.svg);
+}
+
+.icono--calendar-today {
+	--icono: url(/assets/icons/calendar_today.svg);
+}
+
+.icono--cerrar {
+	--icono: url(/assets/icons/cerrar.svg);
+}
+
+.icono--check-small {
+	--icono: url(/assets/icons/check_small.svg);
+}
+
+.icono--chevron-right {
+	--icono: url(/assets/icons/chevron_right.svg);
+}
+
+.icono--contrast {
+	--icono: url(/assets/icons/contrast.svg);
+}
+
+.icono--dark-mode {
+	--icono: url(/assets/icons/dark_mode.svg);
+}
+
+.icono--flecha-atras {
+	--icono: url(/assets/icons/flecha_atras.svg);
+}
+
+.icono--flecha-derecha {
+	--icono: url(/assets/icons/flecha_derecha.svg);
+}
+
+.icono--grupos {
+	--icono: url(/assets/icons/grupos.svg);
+}
+
+.icono--history {
+	--icono: url(/assets/icons/history.svg);
+}
+
+.icono--inicio {
+	--icono: url(/assets/icons/inicio.svg);
+}
+
+.icono--light-mode {
+	--icono: url(/assets/icons/light_mode.svg);
+}
+
+.icono--logout {
+	--icono: url(/assets/icons/logout.svg);
+}
+
+.icono--mas {
+	--icono: url(/assets/icons/mas.svg);
+}
+
+.icono--shopping-cart {
+	--icono: url(/assets/icons/shopping_cart.svg);
+}
+
+/*
+ * Botón redondo que solo lleva un icono. Necesita un aria-label con la acción.
+ * El principal va relleno del verde de la app y el icono siempre en blanco; el secundario es claro.
+ */
+.button-round {
+	align-items: center;
+	border-radius: 50%;
+	cursor: pointer;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 2.75rem;
+	justify-content: center;
+	padding: 0;
+	transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+	width: 2.75rem;
+}
+
+.button-round--primary {
+	background: var(--green-strong);
+	border: 1px solid transparent;
+	color: var(--on-primary);
+}
+
+.button-round--primary:not(:disabled):hover {
+	background: var(--green-strong-hover);
+	transform: translateY(-1px);
+}
+
+.button-round--secondary {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	color: var(--forest);
+}
+
+.button-round--secondary:not(:disabled):hover {
+	background: var(--green-soft);
+	border-color: var(--green);
+}
+
+.button-round:focus-visible {
+	outline: 3px solid var(--green);
+	outline-offset: 3px;
+}
+
+.button-round:disabled {
+	cursor: wait;
+	opacity: .7;
 }
 
 .visually-hidden {

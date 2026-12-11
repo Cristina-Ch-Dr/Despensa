@@ -14,12 +14,10 @@ export class AppLayout {
 	private readonly router = inject(Router);
 
 	protected readonly navigationItems = [
-		{ label: 'Inicio', route: '/app', icon: 'url(/assets/icons/inicio.svg)', exact: true },
-		{ label: 'Grupos', route: '/app/grupos', icon: 'url(/assets/icons/grupos.svg)', exact: false },
-		{ label: 'Amigos', route: '/app/amigos', icon: 'url(/assets/icons/amigos.svg)', exact: false },
+		{ label: 'Inicio', route: '/app', icono: 'icono--inicio', exact: true },
+		{ label: 'Grupos', route: '/app/grupos', icono: 'icono--grupos', exact: false },
+		{ label: 'Amigos', route: '/app/amigos', icono: 'icono--amigos', exact: false },
 	] as const;
-
-	protected readonly logoutIcon = 'url(/assets/icons/logout.svg)';
 
 	protected logout(): void {
 		this.authService.logout();

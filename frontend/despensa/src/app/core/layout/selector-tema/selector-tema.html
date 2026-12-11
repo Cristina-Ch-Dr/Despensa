@@ -4,7 +4,7 @@
 	<label class="selector-tema__opcion" [title]="opcion.etiqueta">
 		<input class="visually-hidden" type="radio" [name]="nombreGrupo" [value]="opcion.valor"
 			[checked]="tema.preferencia() === opcion.valor" (change)="tema.cambiar(opcion.valor)" />
-		<span class="icono" [style.--icono]="opcion.icono" aria-hidden="true"></span>
+		<span class="icono" [class]="opcion.icono" aria-hidden="true"></span>
 		<span class="selector-tema__texto">{{ opcion.etiqueta }}</span>
 	</label>
 	}

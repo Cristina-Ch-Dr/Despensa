@@ -12,8 +12,10 @@
 }
 
 .back-link {
+	align-items: center;
 	color: var(--green);
-	display: inline-block;
+	display: inline-flex;
+	gap: .4rem;
 	font-size: .85rem;
 	font-weight: 700;
 	margin-bottom: 1.5rem;
@@ -182,4 +184,4 @@ form {
 	.request-item>button {
 		width: 100%;
 	}
-}
+}
