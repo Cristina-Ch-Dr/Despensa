@@ -140,6 +140,7 @@ cd frontend/despensa && npm test
 | `DELETE` | `/api/grupos/{id}/listas/{listaId}` | Borrar una lista con sus productos |
 | `GET` | `/api/grupos/{id}/listas/{listaId}/productos` | Ver los productos de una lista (primero lo pendiente) |
 | `POST` | `/api/grupos/{id}/listas/{listaId}/productos` | Añadir un producto (409 si ya está apuntado y sin comprar) |
+| `GET` | `/api/grupos/{id}/listas/{listaId}/productos/sugerencias?texto=` | Sugerir nombres al escribir: primero el historial del grupo y después el catálogo de productos comunes |
 
 ---
 
@@ -156,6 +157,7 @@ cd frontend/despensa && npm test
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
 - Listas: página de cada grupo con sus listas de compra y eventos, y crear, editar y borrar listas.
 - Productos: página de cada lista con lo que queda por comprar y lo comprado, y añadir productos con cantidad, unidad y nota.
+- Sugerencias al escribir un producto (desde 2 letras): primero lo que el grupo ya ha apuntado antes y después un catálogo de unos 230 productos comunes. El catálogo vive en la tabla `producto_catalogo`; al arrancar, la API añade los productos de `api/src/main/resources/catalogo-productos.json` que aún no estén (nunca borra ni cambia los que ya hay). No distingue tildes ni mayúsculas.
 
 ### 🛠️ Pendiente
 

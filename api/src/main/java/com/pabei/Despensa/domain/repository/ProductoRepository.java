@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -33,4 +34,26 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             group by p.lista.listaId
             """)
     List<RecuentoProductos> contarPorLista(@Param("listasIds") Collection<Long> listasIds);
+
+    /** Un nombre que el grupo ha apuntado alguna vez, cuántas veces y cuándo fue la última. */
+    interface NombreUsado {
+        String getNombre();
+
+        long getVeces();
+
+        LocalDateTime getUltimaVez();
+    }
+
+    /** Los nombres de producto apuntados en cualquier lista del grupo, con lo que se han usado. */
+    @Query("""
+            select p.nombre as nombre, count(p) as veces, max(p.fechaCreacion) as ultimaVez
+            from Producto p
+            where p.lista.grupo.grupoId = :grupoId
+            group by p.nombre
+            """)
+    List<NombreUsado> nombresUsadosEnGrupo(@Param("grupoId") Long grupoId);
+
+    /** Los nombres de lo que sigue por comprar en la lista. */
+    @Query("select p.nombre from Producto p where p.lista.listaId = :listaId and p.comprado = false")
+    List<String> nombresPendientes(@Param("listaId") Long listaId);
 }

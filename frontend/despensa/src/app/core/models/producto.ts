@@ -27,3 +27,12 @@ export interface ProductoRequest {
     unidad: UnidadMedida | null;
     nota: string | null;
 }
+
+/** De dónde sale una sugerencia: lo que el grupo ya ha apuntado antes o el catálogo de productos comunes. */
+export type OrigenSugerencia = "HISTORIAL" | "CATALOGO";
+
+/** Respuesta de GET /api/grupos/{grupoId}/listas/{listaId}/productos/sugerencias?texto=... */
+export interface SugerenciaProducto {
+    nombre: string;
+    origen: OrigenSugerencia;
+}
