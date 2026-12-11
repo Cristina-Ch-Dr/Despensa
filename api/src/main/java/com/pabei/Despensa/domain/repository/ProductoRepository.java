@@ -11,6 +11,9 @@ import java.util.List;
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
     List<Producto> findByListaListaIdOrderByCompradoAscFechaCreacionAsc(Long listaId);
 
+    /** Si ya hay en la lista un producto con ese nombre que aún no se ha comprado. */
+    boolean existsByListaListaIdAndCompradoFalseAndNombreIgnoreCase(Long listaId, String nombre);
+
     /** Recuento de productos de cada lista. Las listas sin productos no aparecen en el resultado. */
     interface RecuentoProductos {
         Long getListaId();

@@ -133,10 +133,13 @@ cd frontend/despensa && npm test
 | `POST` | `/api/grupos/invitaciones/{id}/aceptar` | Aceptar una invitación y entrar en el grupo |
 | `POST` | `/api/grupos/invitaciones/{id}/rechazar` | Rechazar una invitación |
 | `DELETE` | `/api/grupos/invitaciones/{id}` | Cancelar una invitación pendiente (cualquier miembro del grupo) |
+| `GET` | `/api/grupos/{id}/listas/{listaId}` | Ver una lista con el recuento de sus productos |
 | `GET` | `/api/grupos/{id}/listas` | Ver las listas de un grupo con el recuento de sus productos (primero los próximos eventos) |
 | `POST` | `/api/grupos/{id}/listas` | Crear una lista de compra o un evento |
 | `PUT` | `/api/grupos/{id}/listas/{listaId}` | Editar el nombre, la descripción, el tipo o la fecha de una lista |
 | `DELETE` | `/api/grupos/{id}/listas/{listaId}` | Borrar una lista con sus productos |
+| `GET` | `/api/grupos/{id}/listas/{listaId}/productos` | Ver los productos de una lista (primero lo pendiente) |
+| `POST` | `/api/grupos/{id}/listas/{listaId}/productos` | Añadir un producto (409 si ya está apuntado y sin comprar) |
 
 ---
 
@@ -152,10 +155,11 @@ cd frontend/despensa && npm test
 - Modelo de datos de grupos, listas y productos.
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
 - Listas: página de cada grupo con sus listas de compra y eventos, y crear, editar y borrar listas.
+- Productos: página de cada lista con lo que queda por comprar y lo comprado, y añadir productos con cantidad, unidad y nota.
 
 ### 🛠️ Pendiente
 
-- [ ] Productos: añadir, editar y quitar productos de una lista (endpoints y pantalla).
+- [ ] Productos: editar y quitar productos de una lista.
 - [ ] Marcar productos como comprados durante la compra.
 - [ ] Perfil de usuario.
 - [ ] Modo compra en el móvil para usarla cómodamente en el súper.

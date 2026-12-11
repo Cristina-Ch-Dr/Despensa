@@ -1,0 +1,64 @@
+<form class="add-product" (submit)="anadir($event)" novalidate aria-labelledby="add-product-title">
+	<h2 id="add-product-title" class="visually-hidden">Añadir un producto</h2>
+	<div class="add-product__row">
+		<label class="visually-hidden" for="producto-nombre">Producto</label>
+		<input #nombreInput class="form-control add-product__name" id="producto-nombre" name="nombre" type="text"
+			[maxLength]="maxNombre" autocomplete="off" enterkeyhint="done" placeholder="¿Qué hace falta? Leche, pan..."
+			[value]="nombre()" [disabled]="isSaving()" [attr.aria-invalid]="nombreError() ? true : null"
+			[attr.aria-describedby]="nombreError() ? 'producto-nombre-error' : null" (input)="alEscribir('nombre', $event)" />
+		<button class="button-primary add-product__submit" type="submit" [disabled]="isSaving()">
+			<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+				stroke-width="2.5" stroke-linecap="round">
+				<path d="M12 5v14M5 12h14" />
+			</svg>
+			<span>{{ isSaving() ? 'Añadiendo...' : 'Añadir' }}</span>
+		</button>
+	</div>
+	@if (nombreError()) {
+	<p id="producto-nombre-error" class="field-error" role="alert">{{ nombreError() }}</p>
+	}
+
+	<button class="details-toggle" type="button" aria-controls="producto-detalles"
+		[attr.aria-expanded]="detallesAbiertos()" (click)="alternarDetalles()">
+		<svg class="details-toggle__icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none"
+			stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+			<path d="m9 6 6 6-6 6" />
+		</svg>
+		Más detalles
+		@if (!detallesAbiertos() && resumenDetalles()) {
+		<span class="details-toggle__summary">({{ resumenDetalles() }})</span>
+		}
+	</button>
+
+	<div id="producto-detalles" class="details" [hidden]="!detallesAbiertos()">
+		<div class="form-field details__qty">
+			<label class="form-label" for="producto-cantidad">Cantidad</label>
+			<input #cantidadInput class="form-control" id="producto-cantidad" name="cantidad" type="text"
+				inputmode="decimal" autocomplete="off" placeholder="2" [value]="cantidad()" [disabled]="isSaving()"
+				[attr.aria-invalid]="cantidadError() ? true : null" [attr.aria-describedby]="cantidadError() ? 'producto-cantidad-error' : null"
+				(input)="alEscribir('cantidad', $event)" />
+		</div>
+		<div class="form-field details__unit">
+			<label class="form-label" for="producto-unidad">Unidad</label>
+			<select class="form-control" id="producto-unidad" name="unidad" [disabled]="isSaving()"
+				(change)="alEscribir('unidad', $event)">
+				@for (opcion of opcionesUnidad; track opcion.valor) {
+				<option [value]="opcion.valor" [selected]="opcion.valor === unidad()">{{ opcion.texto }}</option>
+				}
+			</select>
+		</div>
+		@if (cantidadError()) {
+		<p id="producto-cantidad-error" class="field-error details__error" role="alert">{{ cantidadError() }}</p>
+		}
+		<div class="form-field details__note">
+			<label class="form-label" for="producto-nota">Nota <span class="optional">(opcional)</span></label>
+			<input class="form-control" id="producto-nota" name="nota" type="text" maxlength="255" autocomplete="off"
+				placeholder="Marca, tamaño, sin lactosa..." [value]="nota()" [disabled]="isSaving()"
+				(input)="alEscribir('nota', $event)" />
+		</div>
+	</div>
+
+	@if (saveError()) {
+	<p class="form-error" role="alert">{{ saveError() }}</p>
+	}
+</form>

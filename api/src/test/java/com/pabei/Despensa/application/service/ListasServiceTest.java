@@ -197,6 +197,29 @@ class ListasServiceTest {
     }
 
     @Test
+    void verUnaListaTraeSuRecuentoDeProductos() {
+        Lista desayuno = lista(4L, "Desayuno", TipoLista.COMPRA, null, LocalDateTime.now());
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(4L, 10L)).thenReturn(Optional.of(desayuno));
+        when(productoRepository.contarPorLista(List.of(4L))).thenReturn(List.of(recuento(4L, 3, 2)));
+
+        ListaResponse response = listasService.verLista(10L, 4L, 1L);
+
+        assertEquals("Desayuno", response.getNombre());
+        assertEquals(3, response.getProductosTotales());
+        assertEquals(2, response.getProductosPendientes());
+    }
+
+    @Test
+    void verUnaListaDeOtroGrupoOSinSerMiembroFalla() {
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(7L, 10L)).thenReturn(Optional.empty());
+
+        assertThrows(ListaNoEncontradaException.class, () -> listasService.verLista(10L, 7L, 1L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> listasService.verLista(10L, 7L, 2L));
+    }
+
+    @Test
     void borrarQuitaLaListaDelGrupo() {
         Lista desayuno = lista(4L, "Desayuno", TipoLista.COMPRA, null, LocalDateTime.now());
         casa.agregarLista(desayuno);

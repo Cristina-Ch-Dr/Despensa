@@ -14,6 +14,11 @@ export class ListasService {
     return this.http.get<ListaResponse[]>(this.url(grupoId));
   }
 
+  /** Una lista del grupo con el recuento de sus productos. */
+  obtenerLista(grupoId: number, listaId: number): Observable<ListaResponse> {
+    return this.http.get<ListaResponse>(`${this.url(grupoId)}/${listaId}`);
+  }
+
   crearLista(grupoId: number, request: ListaRequest): Observable<ListaResponse> {
     return this.http.post<ListaResponse>(this.url(grupoId), request);
   }

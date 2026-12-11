@@ -7,24 +7,6 @@
 	max-width: 68rem;
 }
 
-.back-link {
-	align-items: center;
-	border-radius: .25rem;
-	color: var(--green);
-	display: inline-flex;
-	font-size: .85rem;
-	font-weight: 700;
-	gap: .4rem;
-	margin: -.5rem 0 1rem -.25rem;
-	min-height: 2.75rem;
-	padding: 0 .25rem;
-	text-decoration: none;
-}
-
-.back-link:hover {
-	text-decoration: underline;
-}
-
 .lists-page__header {
 	align-items: flex-end;
 	display: flex;
@@ -37,17 +19,6 @@
 	min-width: 0;
 }
 
-h1 {
-	font-size: clamp(2.25rem, 6vw, 4rem);
-	line-height: 1;
-	overflow-wrap: anywhere;
-}
-
-h2 {
-	font-size: 1.65rem;
-	line-height: 1.15;
-}
-
 h3 {
 	color: var(--forest);
 	font-family: var(--font-display);
@@ -55,15 +26,6 @@ h3 {
 	font-weight: 600;
 	line-height: 1.2;
 	margin: 0;
-	overflow-wrap: anywhere;
-}
-
-.page-intro {
-	color: var(--muted);
-	font-size: .9rem;
-	line-height: 1.6;
-	margin: .85rem 0 0;
-	max-width: 60ch;
 	overflow-wrap: anywhere;
 }
 
@@ -81,7 +43,6 @@ h3 {
 	display: inline-flex;
 }
 
-.count-badge,
 .avatar {
 	align-items: center;
 	background: var(--green-soft);
@@ -119,34 +80,7 @@ h3 {
 	line-height: 1;
 }
 
-.message {
-	margin: 0;
-	min-height: 1em;
-}
-
-/* Región viva siempre presente para que el lector de pantalla anuncie el resultado de cada acción. */
-.page-success:not(:empty) {
-	margin: 0 0 1rem;
-}
-
-.error-state a {
-	text-decoration: none;
-}
-
 /* --- Listas --- */
-
-.section-heading {
-	align-items: center;
-	display: flex;
-	justify-content: space-between;
-	margin-bottom: 1rem;
-}
-
-.count-badge {
-	border-radius: 999px;
-	height: 2rem;
-	min-width: 2rem;
-}
 
 .empty-lists {
 	align-items: center;
@@ -180,6 +114,35 @@ h3 {
 	gap: .6rem;
 	min-width: 0;
 	padding: 1.1rem 1.2rem;
+	position: relative;
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.list-card:hover {
+	border-color: var(--green);
+	box-shadow: var(--card-shadow);
+}
+
+/* El enlace del título cubre toda la tarjeta; el botón Editar queda por encima. */
+.list-card__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.list-card__link::after {
+	border-radius: .5rem;
+	content: '';
+	inset: 0;
+	position: absolute;
+}
+
+.list-card__link:focus-visible {
+	outline: none;
+}
+
+.list-card__link:focus-visible::after {
+	outline: 3px solid var(--green);
+	outline-offset: 2px;
 }
 
 /* Los eventos llevan una franja verde a la izquierda para distinguirlos de un vistazo. */
@@ -193,37 +156,6 @@ h3 {
 	display: flex;
 	flex-wrap: wrap;
 	gap: .4rem .6rem;
-}
-
-.list-tag {
-	align-items: center;
-	background: var(--surface-muted);
-	border-radius: 999px;
-	color: var(--muted);
-	display: inline-flex;
-	font-size: .72rem;
-	font-weight: 700;
-	gap: .35rem;
-	letter-spacing: .04em;
-	padding: .2rem .6rem;
-	text-transform: uppercase;
-}
-
-.list-tag--event {
-	background: var(--green-soft);
-	color: var(--forest);
-}
-
-.list-date {
-	color: var(--forest);
-	font-size: .8rem;
-	font-weight: 700;
-}
-
-.list-date--past {
-	color: var(--muted);
-	font-weight: 500;
-	text-decoration: line-through;
 }
 
 .list-card__description {
@@ -244,36 +176,10 @@ h3 {
 	padding-top: .75rem;
 }
 
-.list-progress {
-	display: grid;
-	flex: 1 1 auto;
-	gap: .4rem;
-	min-width: 0;
-}
-
-.list-progress__text {
-	color: var(--muted);
-	font-size: .8rem;
-}
-
-.list-progress__bar {
-	background: var(--surface-muted);
-	border-radius: 999px;
-	display: block;
-	height: .35rem;
-	overflow: hidden;
-}
-
-.list-progress__bar span {
-	background: var(--green);
-	border-radius: inherit;
-	display: block;
-	height: 100%;
-	transition: width 240ms ease;
-}
-
 .card-button {
 	flex: 0 0 auto;
+	position: relative;
+	z-index: 1;
 	font-size: .85rem;
 	gap: .4rem;
 	padding: .45rem .9rem;

@@ -74,6 +74,19 @@ class ListasValidationTest {
     }
 
     @Test
+    void verUnaListaUsaElUsuarioDelTokenYSinPermisoDa403() throws Exception {
+        when(listasPort.verLista(5L, 3L, 1L)).thenReturn(respuesta(TipoLista.COMPRA, null));
+        when(listasPort.verLista(6L, 3L, 1L)).thenThrow(new GrupoNoAutorizadoException("No eres miembro."));
+
+        mockMvc.perform(get("/api/grupos/5/listas/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.listaId").value(3))
+                .andExpect(jsonPath("$.productosTotales").exists());
+        mockMvc.perform(get("/api/grupos/6/listas/3"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void crearEventoValidoDevuelve201() throws Exception {
         ListaRequest esperada = new ListaRequest("Barbacoa", "En el pueblo", TipoLista.EVENTO, LocalDate.of(2030, 6, 21));
         when(listasPort.crearLista(5L, 1L, esperada)).thenReturn(respuesta(TipoLista.EVENTO, LocalDate.of(2030, 6, 21)));

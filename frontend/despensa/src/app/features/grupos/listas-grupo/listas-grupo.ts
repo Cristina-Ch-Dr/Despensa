@@ -7,24 +7,23 @@ import { GrupoResponse, MiembroGrupo } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
 import { GruposService } from '../../../core/services/grupos.service';
 import { ListasService } from '../../../core/services/listas.service';
+import { eventoPasado, plural, porcentajeComprado, textoFechaEvento, textoProductos } from '../textos-lista';
 import { DialogoLista, ListaGuardada } from './dialogo-lista/dialogo-lista';
 
 /** Avatares de miembros que se muestran en la cabecera antes de resumir el resto con "+N". */
 const MAX_AVATARES = 5;
-
-const FORMATO_FECHA = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** Estado del diálogo de lista: cerrado, creando una nueva o editando una existente. */
 type DialogoAbierto = { modo: 'crear' } | { modo: 'editar'; lista: ListaResponse } | null;
 
 /**
  * Página de un grupo con sus listas: crear, editar y borrar. Solo pueden verla sus miembros.
- * Abrir una lista para ver sus productos llegará con la gestión de productos.
+ * Cada tarjeta lleva a la página de la lista, con sus productos.
  */
 @Component({
   imports: [RouterLink, DialogoLista],
   selector: 'app-listas-grupo',
-  styleUrl: './listas-grupo.css',
+  styleUrls: ['../listas-comun.css', './listas-grupo.css'],
   templateUrl: './listas-grupo.html',
 })
 export class ListasGrupo implements OnInit {
@@ -36,6 +35,11 @@ export class ListasGrupo implements OnInit {
   private readonly nuevaListaButton = viewChild<ElementRef<HTMLButtonElement>>('nuevaListaButton');
 
   protected readonly maxAvatares = MAX_AVATARES;
+  protected readonly textoFecha = textoFechaEvento;
+  protected readonly eventoPasado = eventoPasado;
+  protected readonly textoProductos = textoProductos;
+  protected readonly porcentajeComprado = porcentajeComprado;
+  protected readonly plural = plural;
   protected readonly grupo = signal<GrupoResponse | null>(null);
   protected readonly listas = signal<ListaResponse[]>([]);
   protected readonly isLoading = signal(true);
@@ -131,52 +135,12 @@ export class ListasGrupo implements OnInit {
     this.disparadorDialogo = null;
   }
 
-  /** "Hoy", "Mañana" o la fecha corta ("sáb, 21 dic") de un evento. */
-  protected textoFecha(fecha: string): string {
-    const dia = this.fechaLocal(fecha);
-    const dias = Math.round((dia.getTime() - this.hoy().getTime()) / 86_400_000);
-    if (dias === 0) {
-      return 'Hoy';
-    }
-    if (dias === 1) {
-      return 'Mañana';
-    }
-    const texto = FORMATO_FECHA.format(dia);
-    return texto.charAt(0).toUpperCase() + texto.slice(1);
-  }
-
-  protected eventoPasado(lista: ListaResponse): boolean {
-    return !!lista.fechaEvento && this.fechaLocal(lista.fechaEvento) < this.hoy();
-  }
-
-  protected textoProductos(lista: ListaResponse): string {
-    if (lista.productosTotales === 0) {
-      return 'Sin productos todavía';
-    }
-    if (lista.productosPendientes === 0) {
-      return `Todo comprado (${this.plural(lista.productosTotales, 'producto', 'productos')})`;
-    }
-    return `${lista.productosPendientes} por comprar de ${lista.productosTotales}`;
-  }
-
-  /** Porcentaje comprado, para la barra de progreso de cada tarjeta. */
-  protected porcentajeComprado(lista: ListaResponse): number {
-    if (lista.productosTotales === 0) {
-      return 0;
-    }
-    return Math.round(((lista.productosTotales - lista.productosPendientes) / lista.productosTotales) * 100);
-  }
-
   protected iniciales(miembro: MiembroGrupo): string {
     return `${miembro.nombre.charAt(0)}${miembro.apellidos?.charAt(0) ?? ''}`.toUpperCase();
   }
 
   protected nombresMiembros(grupo: GrupoResponse): string {
     return grupo.miembros.map((miembro) => `${miembro.nombre} ${miembro.apellidos}`.trim()).join(', ');
-  }
-
-  protected plural(cantidad: number, singular: string, plural: string): string {
-    return `${cantidad} ${cantidad === 1 ? singular : plural}`;
   }
 
   private recargarListas(): void {
@@ -195,16 +159,5 @@ export class ListasGrupo implements OnInit {
     this.isLoading.set(false);
     this.sinAcceso.set(true);
     this.loadError.set('Este grupo no existe o ya no formas parte de él.');
-  }
-
-  /** Las fechas de evento llegan como "AAAA-MM-DD": se leen en hora local para no cambiar de día. */
-  private fechaLocal(fecha: string): Date {
-    const [anio, mes, dia] = fecha.split('-').map(Number);
-    return new Date(anio, mes - 1, dia);
-  }
-
-  private hoy(): Date {
-    const ahora = new Date();
-    return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
   }
 }
