@@ -1,6 +1,6 @@
 <section class="lists-page" aria-labelledby="lists-title">
 	<a class="back-link" routerLink="/app/grupos">
-		<span aria-hidden="true">&larr;</span> Mis grupos
+		<span class="icono icono--sm icono--flecha-atras" aria-hidden="true"></span> Mis grupos
 	</a>
 
 	@if (isLoading()) {
@@ -37,7 +37,7 @@
 			</div>
 		</div>
 		<button #nuevaListaButton class="button-primary new-list-button" type="button" (click)="abrirNuevaLista($event)">
-			<span aria-hidden="true">+</span> Nueva lista
+			<span class="icono icono--mas" aria-hidden="true"></span> Nueva lista
 		</button>
 	</header>
 
@@ -66,11 +66,7 @@
 				<div class="list-card__tags">
 					@if (lista.tipo === 'EVENTO') {
 					<span class="list-tag list-tag--event">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-							stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<rect x="3" y="4" width="18" height="18" rx="2" />
-							<path d="M16 2v4M8 2v4M3 10h18" />
-						</svg>
+						<span class="icono icono--xs icono--calendar-today" aria-hidden="true"></span>
 						Evento
 					</span>
 					@if (lista.fechaEvento) {
@@ -80,12 +76,7 @@
 					}
 					} @else {
 					<span class="list-tag">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-							stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="9" cy="20" r="1.5" />
-							<circle cx="18" cy="20" r="1.5" />
-							<path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6" />
-						</svg>
+						<span class="icono icono--xs icono--shopping-cart" aria-hidden="true"></span>
 						Compra
 					</span>
 					}
@@ -102,14 +93,9 @@
 							<span [style.width.%]="porcentajeComprado(lista)"></span>
 						</span>
 					</div>
-					<button class="button-secondary card-button" type="button"
-						[attr.aria-label]="'Editar la lista ' + lista.nombre" (click)="abrirEditar(lista, $event)">
-						<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-							stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M12 20h9" />
-							<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-						</svg>
-						Editar
+					<button class="button-round button-round--secondary list-card__settings" type="button"
+						[attr.aria-label]="'Editar la lista ' + lista.nombre" title="Editar lista" (click)="abrirEditar(lista, $event)">
+						<span class="icono icono--ajustes" aria-hidden="true"></span>
 					</button>
 				</div>
 			</li>

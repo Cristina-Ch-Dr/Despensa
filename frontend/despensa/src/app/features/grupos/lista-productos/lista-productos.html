@@ -1,11 +1,11 @@
 <section class="list-page" aria-labelledby="list-title">
 	@if (grupo(); as grupo) {
 	<a class="back-link" [routerLink]="['/app/grupos', grupo.grupoId]">
-		<span aria-hidden="true">&larr;</span> {{ grupo.nombre }}
+		<span class="icono icono--sm icono--flecha-atras" aria-hidden="true"></span> {{ grupo.nombre }}
 	</a>
 	} @else {
 	<a class="back-link" routerLink="/app/grupos">
-		<span aria-hidden="true">&larr;</span> Mis grupos
+		<span class="icono icono--sm icono--flecha-atras" aria-hidden="true"></span> Mis grupos
 	</a>
 	}
 
@@ -29,11 +29,7 @@
 		<div class="list-header__tags">
 			@if (lista.tipo === 'EVENTO') {
 			<span class="list-tag list-tag--event">
-				<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-					stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<rect x="3" y="4" width="18" height="18" rx="2" />
-					<path d="M16 2v4M8 2v4M3 10h18" />
-				</svg>
+				<span class="icono icono--xs icono--calendar-today" aria-hidden="true"></span>
 				Evento
 			</span>
 			@if (lista.fechaEvento) {
@@ -43,12 +39,7 @@
 			}
 			} @else {
 			<span class="list-tag">
-				<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-					stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<circle cx="9" cy="20" r="1.5" />
-					<circle cx="18" cy="20" r="1.5" />
-					<path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6" />
-				</svg>
+				<span class="icono icono--xs icono--shopping-cart" aria-hidden="true"></span>
 				Compra
 			</span>
 			}
@@ -65,11 +56,6 @@
 		</div>
 	</header>
 
-	<app-anadir-producto [grupoId]="grupoId" [listaId]="lista.listaId" (anadido)="productoAnadido($event)"
-		(editando)="limpiarMensaje()" />
-
-	<p class="message message--success page-success" role="status">{{ successMessage() }}</p>
-
 	<section class="products-section" aria-labelledby="pending-title">
 		<div class="section-heading">
 			<h2 id="pending-title">Por comprar</h2>
@@ -80,7 +66,7 @@
 		@if (pendientes().length === 0) {
 		<p class="empty-state">
 			@if (productos().length === 0) {
-			La lista está vacía. Apunta arriba lo primero que haga falta.
+			La lista está vacía. Apunta abajo lo primero que haga falta.
 			} @else {
 			No queda nada por comprar.
 			}
@@ -119,10 +105,7 @@
 		<ul class="products products--bought">
 			@for (producto of comprados(); track producto.productoId) {
 			<li class="product">
-				<svg class="product__check" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"
-					stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M20 6 9 17l-5-5" />
-				</svg>
+				<span class="icono icono--check-small product__check" aria-hidden="true"></span>
 				<div class="product__body">
 					<p class="product__line">
 						<span class="product__name">{{ producto.nombre }}</span>
@@ -137,5 +120,12 @@
 		</ul>
 	</section>
 	}
+
+	<!-- Barra para apuntar productos: se queda fija abajo mientras se recorre la lista. -->
+	<div class="composer">
+		<p class="message message--success page-success composer__message" role="status">{{ successMessage() }}</p>
+		<app-anadir-producto [grupoId]="grupoId" [listaId]="lista.listaId" (anadido)="productoAnadido($event)"
+			(editando)="limpiarMensaje()" />
+	</div>
 	}
 </section>

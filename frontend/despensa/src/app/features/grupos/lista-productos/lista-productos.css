@@ -1,11 +1,20 @@
 :host {
-	display: block;
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
 }
 
-/* Una sola columna de lectura cómoda: en el súper se usa sobre todo en el móvil. */
+/*
+ * Una sola columna de lectura cómoda: en el súper se usa sobre todo en el móvil.
+ * Ocupa todo el alto disponible para que la barra de añadir quede abajo aunque la lista sea corta.
+ */
 .list-page {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
 	margin: 0 auto;
 	max-width: 46rem;
+	width: 100%;
 }
 
 .list-header {
@@ -31,6 +40,40 @@
 
 .products-section + .products-section {
 	margin-top: 2rem;
+}
+
+/* Deja aire entre lo último de la lista y la barra cuando la página llega al final. */
+.products-section:last-of-type {
+	margin-bottom: 1.5rem;
+}
+
+/*
+ * Barra para apuntar productos. Es sticky: se queda pegada abajo mientras se baja o se sube
+ * por la lista y, como ocupa su sitio, nunca tapa el último producto al llegar al final.
+ */
+.composer {
+	bottom: 1rem;
+	display: flex;
+	flex-direction: column;
+	margin-top: auto;
+	position: sticky;
+	z-index: 2;
+}
+
+/* Aviso de "añadido": una pastilla encima de la barra que solo se ve cuando hay mensaje. */
+.composer__message {
+	min-height: 0;
+}
+
+.composer__message:not(:empty) {
+	align-self: flex-start;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	box-shadow: var(--float-shadow);
+	font-weight: 600;
+	margin: 0 0 .5rem;
+	padding: .35rem .85rem;
 }
 
 h2 {
@@ -127,6 +170,13 @@ h2 {
 .products--bought .product__qty {
 	background: var(--surface-muted);
 	color: var(--muted);
+}
+
+/* En el móvil la navegación está fija abajo: la barra se coloca justo encima. */
+@media (max-width: 700px) {
+	.composer {
+		bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + .5rem);
+	}
 }
 
 @media (max-width: 560px) {

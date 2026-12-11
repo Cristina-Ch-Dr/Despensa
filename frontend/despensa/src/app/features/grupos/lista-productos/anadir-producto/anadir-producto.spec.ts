@@ -108,6 +108,13 @@ describe('AnadirProducto', () => {
     expect(elemento().querySelector<HTMLInputElement>('#producto-nota')!.value).toBe('');
   });
 
+  it('el botón redondo de añadir tiene nombre accesible y el icono de la flecha', () => {
+    const boton = elemento().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    expect(boton.getAttribute('aria-label')).toBe('Añadir el producto');
+    expect(boton.querySelector('.icono--flecha-derecha')).not.toBeNull();
+  });
+
   it('sin nombre no envía nada y lo explica', async () => {
     escribir('#producto-nombre', '   ');
     await enviar();

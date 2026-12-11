@@ -75,11 +75,6 @@ h3 {
 	min-height: 2.8rem;
 }
 
-.new-list-button span {
-	font-size: 1.15rem;
-	line-height: 1;
-}
-
 /* --- Listas --- */
 
 .empty-lists {
@@ -123,7 +118,7 @@ h3 {
 	box-shadow: var(--card-shadow);
 }
 
-/* El enlace del título cubre toda la tarjeta; el botón Editar queda por encima. */
+/* El enlace del título cubre toda la tarjeta; el botón de ajustes queda por encima. */
 .list-card__link {
 	color: inherit;
 	text-decoration: none;
@@ -167,7 +162,7 @@ h3 {
 }
 
 .list-card__footer {
-	align-items: flex-end;
+	align-items: center;
 	border-top: 1px solid var(--line);
 	display: flex;
 	gap: .75rem;
@@ -176,17 +171,10 @@ h3 {
 	padding-top: .75rem;
 }
 
-.card-button {
-	flex: 0 0 auto;
+/* Ajustes de la lista: botón redondo por encima del enlace que cubre la tarjeta. */
+.list-card__settings {
 	position: relative;
 	z-index: 1;
-	font-size: .85rem;
-	gap: .4rem;
-	padding: .45rem .9rem;
-}
-
-.card-button svg {
-	flex: 0 0 auto;
 }
 
 @media (max-width: 560px) {

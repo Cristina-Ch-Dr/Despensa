@@ -151,6 +151,9 @@
 }
 
 .app-content {
+	/* Columna flexible: una página puede ocupar todo el alto y anclar algo abajo (la barra de productos). */
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
 	padding: clamp(1.5rem, 4vw, 3.5rem);
 }
@@ -236,6 +239,7 @@
 	}
 
 	.app-content {
+		min-height: calc(100dvh - var(--banner-height));
 		padding: 1.5rem 1.25rem calc(var(--tab-bar-height) + 1.5rem + env(safe-area-inset-bottom));
 	}
 }

@@ -103,6 +103,15 @@ describe('ListaProductos', () => {
     return [...elemento().querySelectorAll(`${selector} .product__name`)].map((nombre) => nombre.textContent ?? '');
   }
 
+  it('deja la barra para añadir productos al final de la página, después de los productos', async () => {
+    await abrir();
+    await cargar();
+
+    const pagina = elemento().querySelector('.list-page')!;
+    expect(pagina.lastElementChild?.classList).toContain('composer');
+    expect(pagina.querySelector('.composer app-anadir-producto')).not.toBeNull();
+  });
+
   it('muestra la lista con lo que queda por comprar separado de lo comprado', async () => {
     await abrir();
     await cargar();
