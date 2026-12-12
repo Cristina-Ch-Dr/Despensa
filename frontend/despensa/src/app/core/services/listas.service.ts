@@ -32,6 +32,16 @@ export class ListasService {
     return this.http.delete<void>(`${this.url(grupoId)}/${listaId}`);
   }
 
+  /** Ancla la lista en el inicio del usuario. Es personal: el resto del grupo no lo ve. Repetirlo no cambia nada. */
+  anclarLista(grupoId: number, listaId: number): Observable<void> {
+    return this.http.put<void>(`${this.url(grupoId)}/${listaId}/anclaje`, null);
+  }
+
+  /** Quita la lista del inicio del usuario. Repetirlo no cambia nada. */
+  desanclarLista(grupoId: number, listaId: number): Observable<void> {
+    return this.http.delete<void>(`${this.url(grupoId)}/${listaId}/anclaje`);
+  }
+
   private url(grupoId: number): string {
     return `${environment.apiUrl}/grupos/${grupoId}/listas`;
   }

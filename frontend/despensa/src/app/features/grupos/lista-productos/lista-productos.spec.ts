@@ -31,6 +31,7 @@ const compraSemanal: ListaResponse = {
   fechaCreacion: '2026-12-02T10:00:00',
   productosTotales: 3,
   productosPendientes: 2,
+  anclada: false,
 };
 
 function producto(datos: Partial<ProductoResponse>): ProductoResponse {

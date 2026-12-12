@@ -1,5 +1,101 @@
-<section aria-labelledby="home-title">
-	<p class="eyebrow">Bienvenido a casa</p>
-	<h1 id="home-title">Organiza la compra en grupo.</h1>
-	<p class="home-copy">Aquí tendrás a mano tus grupos y listas compartidas.</p>
+<section class="home" aria-labelledby="home-title">
+	<header class="home__header">
+		<p class="eyebrow">{{ nombre() ? 'Hola, ' + nombre() : 'Bienvenido a casa' }}</p>
+		<h1 id="home-title">Tu despensa</h1>
+		<p class="page-intro">Las listas que tienes ancladas y las que se han movido hace poco, de todos tus grupos.</p>
+	</header>
+
+	<p class="message message--success page-message" role="status">{{ successMessage() }}</p>
+	<p class="message message--error page-message" role="alert">{{ actionError() }}</p>
+
+	@if (isLoading()) {
+	<p class="empty-state" role="status">Cargando tu inicio...</p>
+	} @else if (loadError()) {
+	<div class="error-state" role="alert">
+		<p>{{ loadError() }}</p>
+		<button class="button-secondary" type="button" (click)="cargar()">Reintentar</button>
+	</div>
+	} @else {
+	<section class="home-section" aria-labelledby="home-lists-title">
+		<div class="section-heading">
+			<div>
+				<p class="card-eyebrow">Lo que hay que comprar</p>
+				<h2 id="home-lists-title" tabindex="-1">Tus listas</h2>
+			</div>
+		</div>
+
+		@if (grupos().length === 0) {
+		<div class="empty-state home-empty">
+			<p>Todavía no perteneces a ningún grupo. Crea uno o acepta una invitación para empezar a compartir listas.</p>
+			<a class="button-primary" routerLink="/app/grupos">
+				<span class="icono icono--grupos" aria-hidden="true"></span> Ir a mis grupos
+			</a>
+		</div>
+		} @else if (listas().length === 0) {
+		<div class="empty-state home-empty">
+			<p>Tus grupos aún no tienen listas. Entra en uno de ellos para crear la primera.</p>
+		</div>
+		} @else {
+		@if (ancladas().length > 0) {
+		<h3 class="home-subheading">
+			<span class="icono icono--sm icono--keep" aria-hidden="true"></span> Ancladas
+		</h3>
+		<ul class="home-lists">
+			@for (lista of ancladas(); track lista.listaId) {
+			<li>
+				<app-tarjeta-lista [lista]="lista" [anclando]="anclando().has(lista.listaId)"
+					(cambiarAnclaje)="cambiarAnclaje(lista)" />
+			</li>
+			}
+		</ul>
+		}
+		@if (recientes().length > 0) {
+		<h3 class="home-subheading">
+			<span class="icono icono--sm icono--history" aria-hidden="true"></span> Con movimiento reciente
+		</h3>
+		<ul class="home-lists">
+			@for (lista of recientes(); track lista.listaId) {
+			<li>
+				<app-tarjeta-lista [lista]="lista" [anclando]="anclando().has(lista.listaId)"
+					(cambiarAnclaje)="cambiarAnclaje(lista)" />
+			</li>
+			}
+		</ul>
+		}
+		}
+	</section>
+
+	@if (grupos().length > 0) {
+	<section class="home-section" aria-labelledby="home-groups-title">
+		<div class="section-heading">
+			<div>
+				<p class="card-eyebrow">Donde participas</p>
+				<h2 id="home-groups-title">Mis grupos</h2>
+			</div>
+			<a class="see-all" routerLink="/app/grupos">
+				Ver todos <span class="icono icono--sm icono--chevron-right" aria-hidden="true"></span>
+			</a>
+		</div>
+		<ul class="home-groups">
+			@for (grupo of grupos(); track grupo.grupoId) {
+			<li class="group-tile">
+				<span class="avatars" role="img" [attr.aria-label]="'Miembros: ' + nombresMiembros(grupo)">
+					@for (miembro of grupo.miembros.slice(0, maxAvatares); track miembro.usuarioId) {
+					<span class="avatar" [title]="miembro.nombre + ' ' + miembro.apellidos">{{ iniciales(miembro) }}</span>
+					}
+					@if (grupo.miembros.length > maxAvatares) {
+					<span class="avatar avatar--more">+{{ grupo.miembros.length - maxAvatares }}</span>
+					}
+				</span>
+				<div class="group-tile__text">
+					<h3><a class="group-tile__link" [routerLink]="['/app/grupos', grupo.grupoId]">{{ grupo.nombre }}</a></h3>
+					<p>{{ plural(grupo.numeroListas, 'lista', 'listas') }} · {{ plural(grupo.miembros.length, 'miembro', 'miembros') }}</p>
+				</div>
+				<span class="icono icono--chevron-right group-tile__chevron" aria-hidden="true"></span>
+			</li>
+			}
+		</ul>
+	</section>
+	}
+	}
 </section>

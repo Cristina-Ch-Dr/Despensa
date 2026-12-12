@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { GrupoResponse, MiembroGrupo } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
 import { GruposService } from '../../../core/services/grupos.service';
@@ -17,8 +17,8 @@ const MAX_AVATARES = 5;
 type DialogoAbierto = { modo: 'crear' } | { modo: 'editar'; lista: ListaResponse } | null;
 
 /**
- * Página de un grupo con sus listas: crear, editar y borrar. Solo pueden verla sus miembros.
- * Cada tarjeta lleva a la página de la lista, con sus productos.
+ * Página de un grupo con sus listas: crear, editar, borrar y anclar en el inicio. Solo pueden verla
+ * sus miembros. Cada tarjeta lleva a la página de la lista, con sus productos.
  */
 @Component({
   imports: [RouterLink, DialogoLista],
@@ -47,6 +47,12 @@ export class ListasGrupo implements OnInit {
   /** El grupo no existe o el usuario ya no es miembro: no tiene sentido reintentar. */
   protected readonly sinAcceso = signal(false);
   protected readonly successMessage = signal('');
+  protected readonly actionError = signal('');
+  /**
+   * Listas cuyo anclaje se está guardando, para no mandar dos cambios a la vez. El botón no se
+   * desactiva mientras tanto porque perdería el foco.
+   */
+  protected readonly anclando = signal<ReadonlySet<number>>(new Set());
   protected readonly dialogo = signal<DialogoAbierto>(null);
   protected readonly listaEditando = computed(() => {
     const dialogo = this.dialogo();
@@ -125,6 +131,40 @@ export class ListasGrupo implements OnInit {
     this.successMessage.set(`Lista "${lista.nombre}" borrada.`);
   }
 
+  /**
+   * Ancla la lista en el inicio del usuario o la quita. Se ve al momento y, si la API falla, vuelve
+   * a como estaba y lo explica.
+   */
+  protected cambiarAnclaje(lista: ListaResponse): void {
+    if (this.anclando().has(lista.listaId)) {
+      return;
+    }
+    const anclar = !lista.anclada;
+    this.successMessage.set('');
+    this.actionError.set('');
+    this.marcarAnclada(lista.listaId, anclar);
+    this.anclando.update((ids) => new Set(ids).add(lista.listaId));
+
+    const peticion = anclar
+      ? this.listasService.anclarLista(this.grupoId, lista.listaId)
+      : this.listasService.desanclarLista(this.grupoId, lista.listaId);
+    peticion.pipe(finalize(() => this.anclando.update((ids) => {
+      const restantes = new Set(ids);
+      restantes.delete(lista.listaId);
+      return restantes;
+    }))).subscribe({
+      next: () => this.successMessage.set(anclar
+        ? `"${lista.nombre}" está ahora en tu inicio.`
+        : `"${lista.nombre}" ya no está anclada en tu inicio.`),
+      error: () => {
+        this.marcarAnclada(lista.listaId, !anclar);
+        this.actionError.set(anclar
+          ? `No hemos podido anclar "${lista.nombre}". Inténtalo de nuevo.`
+          : `No hemos podido quitar "${lista.nombre}" del inicio. Inténtalo de nuevo.`);
+      },
+    });
+  }
+
   protected cerrarDialogo(): void {
     this.dialogo.set(null);
     if (this.disparadorDialogo?.isConnected) {
@@ -149,6 +189,10 @@ export class ListasGrupo implements OnInit {
       // Si falla, se queda lo que ya se ve: está actualizado, solo puede variar el orden.
       error: () => undefined,
     });
+  }
+
+  private marcarAnclada(listaId: number, anclada: boolean): void {
+    this.listas.update((listas) => listas.map((actual) => (actual.listaId === listaId ? { ...actual, anclada } : actual)));
   }
 
   private cambiarNumeroListas(diferencia: number): void {
