@@ -11,6 +11,7 @@ import com.pabei.Despensa.domain.model.Lista;
 import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
 import com.pabei.Despensa.domain.repository.InvitacionGrupoRepository;
+import com.pabei.Despensa.domain.repository.ListaAncladaRepository;
 import com.pabei.Despensa.domain.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,9 @@ class GruposServiceTest {
 
     @Mock
     private InvitacionGrupoRepository invitacionGrupoRepository;
+
+    @Mock
+    private ListaAncladaRepository listaAncladaRepository;
 
     @InjectMocks
     private GruposService gruposService;
@@ -220,6 +224,8 @@ class GruposServiceTest {
         assertFalse(bea.getGrupos().contains(casa), "Usuario es el lado propietario de usuario_grupo");
         verify(grupoRepository, never()).delete(any());
         verify(invitacionGrupoRepository, never()).deleteAllByGrupo_GrupoId(anyLong());
+        verify(listaAncladaRepository).borrarAnclajesDelUsuarioEnGrupo(2L, 7L);
+        verify(listaAncladaRepository, never()).borrarAnclajesDeGrupo(anyLong());
     }
 
     @Test
@@ -233,6 +239,7 @@ class GruposServiceTest {
         assertTrue(casa.getUsuarios().isEmpty());
         assertTrue(ana.getGrupos().isEmpty());
         verify(invitacionGrupoRepository).deleteAllByGrupo_GrupoId(7L);
+        verify(listaAncladaRepository).borrarAnclajesDeGrupo(7L);
         verify(grupoRepository).delete(casa);
     }
 

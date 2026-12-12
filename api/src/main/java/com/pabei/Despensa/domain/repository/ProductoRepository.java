@@ -56,4 +56,32 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     /** Los nombres de lo que sigue por comprar en la lista. */
     @Query("select p.nombre from Producto p where p.lista.listaId = :listaId and p.comprado = false")
     List<String> nombresPendientes(@Param("listaId") Long listaId);
+
+    /** Cuándo se apuntó y cuándo se compró por última vez algo de cada lista. */
+    interface ActividadLista {
+        Long getListaId();
+
+        LocalDateTime getUltimoAnadido();
+
+        LocalDateTime getUltimaCompra();
+    }
+
+    /** La actividad de varias listas en una sola consulta. Las listas sin productos no aparecen. */
+    @Query("""
+            select p.lista.listaId as listaId,
+                   max(p.fechaCreacion) as ultimoAnadido,
+                   max(p.fechaCompra) as ultimaCompra
+            from Producto p
+            where p.lista.listaId in :listasIds
+            group by p.lista.listaId
+            """)
+    List<ActividadLista> actividadPorLista(@Param("listasIds") Collection<Long> listasIds);
+
+    /** Lo que queda por comprar en esas listas, de lo más antiguo a lo más nuevo. */
+    @Query("""
+            select p from Producto p
+            where p.lista.listaId in :listasIds and p.comprado = false
+            order by p.fechaCreacion asc, p.productoId asc
+            """)
+    List<Producto> pendientesDeListas(@Param("listasIds") Collection<Long> listasIds);
 }

@@ -8,9 +8,12 @@ import com.pabei.Despensa.domain.exceptions.ListaConflictoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.model.Grupo;
 import com.pabei.Despensa.domain.model.Lista;
+import com.pabei.Despensa.domain.model.ListaAnclada;
 import com.pabei.Despensa.domain.model.TipoLista;
+import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.ports.ListasPort;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
+import com.pabei.Despensa.domain.repository.ListaAncladaRepository;
 import com.pabei.Despensa.domain.repository.ListaRepository;
 import com.pabei.Despensa.domain.repository.ProductoRepository;
 import com.pabei.Despensa.domain.repository.ProductoRepository.RecuentoProductos;
@@ -22,6 +25,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -33,6 +37,7 @@ public class ListasService implements ListasPort {
     private final GrupoRepository grupoRepository;
     private final ListaRepository listaRepository;
     private final ProductoRepository productoRepository;
+    private final ListaAncladaRepository listaAncladaRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -43,14 +48,16 @@ public class ListasService implements ListasPort {
             return List.of();
         }
 
+        List<Long> listasIds = listas.stream().map(Lista::getListaId).toList();
         Map<Long, RecuentoProductos> recuentos = productoRepository
-                .contarPorLista(listas.stream().map(Lista::getListaId).toList())
+                .contarPorLista(listasIds)
                 .stream()
                 .collect(Collectors.toMap(RecuentoProductos::getListaId, Function.identity()));
+        Set<Long> ancladas = Set.copyOf(listaAncladaRepository.listasAncladas(usuarioId, listasIds));
 
         return listas.stream()
                 .sorted(ordenDeListas(LocalDate.now()))
-                .map(lista -> mapearLista(lista, recuentos.get(lista.getListaId())))
+                .map(lista -> mapearLista(lista, recuentos.get(lista.getListaId()), ancladas.contains(lista.getListaId())))
                 .toList();
     }
 
@@ -59,7 +66,7 @@ public class ListasService implements ListasPort {
     public ListaResponse verLista(Long grupoId, Long listaId, Long usuarioId) {
         comprobarMiembro(grupoId, usuarioId);
         Lista lista = buscarLista(grupoId, listaId);
-        return mapearLista(lista, recuentoDe(listaId));
+        return mapearLista(lista, recuentoDe(listaId), estaAnclada(usuarioId, listaId));
     }
 
     @Override
@@ -74,7 +81,7 @@ public class ListasService implements ListasPort {
         Lista lista = new Lista();
         aplicarDatos(lista, nombre, request);
         grupo.agregarLista(lista);
-        return mapearLista(listaRepository.save(lista), null);
+        return mapearLista(listaRepository.save(lista), null, false);
     }
 
     @Override
@@ -89,15 +96,39 @@ public class ListasService implements ListasPort {
 
         aplicarDatos(lista, nombre, request);
         Lista guardada = listaRepository.save(lista);
-        return mapearLista(guardada, recuentoDe(listaId));
+        return mapearLista(guardada, recuentoDe(listaId), estaAnclada(usuarioId, listaId));
     }
 
     @Override
     public void borrarLista(Long grupoId, Long listaId, Long usuarioId) {
         Grupo grupo = comprobarMiembro(grupoId, usuarioId);
         Lista lista = buscarLista(grupoId, listaId);
+        // Los anclajes apuntan a la lista: se borran antes, sean del miembro que sean.
+        listaAncladaRepository.borrarAnclajesDeLista(listaId);
         // orphanRemoval en Grupo.listas borra la lista, y su cascade se lleva los productos.
         grupo.quitarLista(lista);
+    }
+
+    @Override
+    public void anclarLista(Long grupoId, Long listaId, Long usuarioId) {
+        Grupo grupo = comprobarMiembro(grupoId, usuarioId);
+        Lista lista = buscarLista(grupoId, listaId);
+        if (estaAnclada(usuarioId, listaId)) {
+            return;
+        }
+        Usuario usuario = grupo.getUsuarios().stream()
+                .filter(miembro -> usuarioId.equals(miembro.getUsuarioId()))
+                .findFirst()
+                .orElseThrow();
+        listaAncladaRepository.save(new ListaAnclada(usuario, lista));
+    }
+
+    @Override
+    public void desanclarLista(Long grupoId, Long listaId, Long usuarioId) {
+        comprobarMiembro(grupoId, usuarioId);
+        buscarLista(grupoId, listaId);
+        listaAncladaRepository.findByUsuarioUsuarioIdAndListaListaId(usuarioId, listaId)
+                .ifPresent(listaAncladaRepository::delete);
     }
 
     /**
@@ -117,6 +148,10 @@ public class ListasService implements ListasPort {
         return lista.getTipo() == TipoLista.EVENTO
                 && lista.getFechaEvento() != null
                 && !lista.getFechaEvento().isBefore(hoy);
+    }
+
+    private boolean estaAnclada(Long usuarioId, Long listaId) {
+        return listaAncladaRepository.findByUsuarioUsuarioIdAndListaListaId(usuarioId, listaId).isPresent();
     }
 
     private RecuentoProductos recuentoDe(Long listaId) {
@@ -157,7 +192,7 @@ public class ListasService implements ListasPort {
         return descripcion.trim();
     }
 
-    private ListaResponse mapearLista(Lista lista, RecuentoProductos recuento) {
+    private ListaResponse mapearLista(Lista lista, RecuentoProductos recuento, boolean anclada) {
         return new ListaResponse(
                 lista.getListaId(),
                 lista.getGrupo().getGrupoId(),
@@ -167,7 +202,8 @@ public class ListasService implements ListasPort {
                 lista.getFechaEvento(),
                 lista.getFechaCreacion(),
                 recuento == null ? 0 : recuento.getTotales(),
-                recuento == null ? 0 : recuento.getPendientes()
+                recuento == null ? 0 : recuento.getPendientes(),
+                anclada
         );
     }
 }

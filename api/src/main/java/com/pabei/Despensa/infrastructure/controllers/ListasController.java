@@ -74,4 +74,26 @@ public class ListasController {
         listasPort.borrarLista(grupoId, listaId, usuarioId);
         return ResponseEntity.noContent().build();
     }
+
+    /** Ancla la lista en el inicio de quien la pide. Repetirlo no cambia nada. */
+    @PutMapping("/{listaId}/anclaje")
+    public ResponseEntity<Void> anclarLista(
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID del grupo debe ser un número positivo.") Long grupoId,
+            @PathVariable @Positive(message = "El ID de la lista debe ser un número positivo.") Long listaId
+    ) {
+        listasPort.anclarLista(grupoId, listaId, usuarioId);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Quita la lista del inicio de quien la pide. Repetirlo no cambia nada. */
+    @DeleteMapping("/{listaId}/anclaje")
+    public ResponseEntity<Void> desanclarLista(
+            @UsuarioActual Long usuarioId,
+            @PathVariable @Positive(message = "El ID del grupo debe ser un número positivo.") Long grupoId,
+            @PathVariable @Positive(message = "El ID de la lista debe ser un número positivo.") Long listaId
+    ) {
+        listasPort.desanclarLista(grupoId, listaId, usuarioId);
+        return ResponseEntity.noContent().build();
+    }
 }

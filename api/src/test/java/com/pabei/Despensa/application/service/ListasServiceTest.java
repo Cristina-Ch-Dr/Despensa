@@ -9,14 +9,17 @@ import com.pabei.Despensa.domain.exceptions.ListaConflictoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.model.Grupo;
 import com.pabei.Despensa.domain.model.Lista;
+import com.pabei.Despensa.domain.model.ListaAnclada;
 import com.pabei.Despensa.domain.model.TipoLista;
 import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
+import com.pabei.Despensa.domain.repository.ListaAncladaRepository;
 import com.pabei.Despensa.domain.repository.ListaRepository;
 import com.pabei.Despensa.domain.repository.ProductoRepository;
 import com.pabei.Despensa.domain.repository.ProductoRepository.RecuentoProductos;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,6 +53,9 @@ class ListasServiceTest {
 
     @Mock
     private ProductoRepository productoRepository;
+
+    @Mock
+    private ListaAncladaRepository listaAncladaRepository;
 
     @InjectMocks
     private ListasService listasService;
@@ -144,6 +150,72 @@ class ListasServiceTest {
     }
 
     @Test
+    void listarIndicaQueListasTieneAncladasElUsuario() {
+        Lista limpieza = lista(1L, "Limpieza", TipoLista.COMPRA, null, LocalDateTime.of(2025, 1, 1, 10, 0));
+        Lista compra = lista(2L, "Compra semanal", TipoLista.COMPRA, null, LocalDateTime.of(2025, 3, 1, 10, 0));
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByGrupoGrupoId(10L)).thenReturn(List.of(limpieza, compra));
+        when(listaAncladaRepository.listasAncladas(1L, List.of(1L, 2L))).thenReturn(List.of(1L));
+
+        List<ListaResponse> listas = listasService.listarListas(10L, 1L);
+
+        assertFalse(listas.get(0).isAnclada(), "Compra semanal no está anclada");
+        assertTrue(listas.get(1).isAnclada(), "Limpieza sí");
+    }
+
+    @Test
+    void anclarGuardaElAnclajeDelUsuario() {
+        Lista desayuno = lista(4L, "Desayuno", TipoLista.COMPRA, null, LocalDateTime.now());
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(4L, 10L)).thenReturn(Optional.of(desayuno));
+        when(listaAncladaRepository.findByUsuarioUsuarioIdAndListaListaId(1L, 4L)).thenReturn(Optional.empty());
+
+        listasService.anclarLista(10L, 4L, 1L);
+
+        ArgumentCaptor<ListaAnclada> guardada = ArgumentCaptor.forClass(ListaAnclada.class);
+        verify(listaAncladaRepository).save(guardada.capture());
+        assertSame(ana, guardada.getValue().getUsuario());
+        assertSame(desayuno, guardada.getValue().getLista());
+    }
+
+    @Test
+    void anclarUnaListaYaAncladaNoLaDuplica() {
+        Lista desayuno = lista(4L, "Desayuno", TipoLista.COMPRA, null, LocalDateTime.now());
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(4L, 10L)).thenReturn(Optional.of(desayuno));
+        when(listaAncladaRepository.findByUsuarioUsuarioIdAndListaListaId(1L, 4L))
+                .thenReturn(Optional.of(new ListaAnclada(ana, desayuno)));
+
+        listasService.anclarLista(10L, 4L, 1L);
+
+        verify(listaAncladaRepository, never()).save(any());
+    }
+
+    @Test
+    void soloLosMiembrosAnclanListasDelGrupo() {
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(7L, 10L)).thenReturn(Optional.empty());
+
+        assertThrows(GrupoNoAutorizadoException.class, () -> listasService.anclarLista(10L, 4L, 2L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> listasService.desanclarLista(10L, 4L, 2L));
+        assertThrows(ListaNoEncontradaException.class, () -> listasService.anclarLista(10L, 7L, 1L));
+        verify(listaAncladaRepository, never()).save(any());
+    }
+
+    @Test
+    void desanclarBorraElAnclajeSiExiste() {
+        Lista desayuno = lista(4L, "Desayuno", TipoLista.COMPRA, null, LocalDateTime.now());
+        ListaAnclada anclaje = new ListaAnclada(ana, desayuno);
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+        when(listaRepository.findByListaIdAndGrupoGrupoId(4L, 10L)).thenReturn(Optional.of(desayuno));
+        when(listaAncladaRepository.findByUsuarioUsuarioIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(anclaje));
+
+        listasService.desanclarLista(10L, 4L, 1L);
+
+        verify(listaAncladaRepository).delete(anclaje);
+    }
+
+    @Test
     void listarUnGrupoSinListasNoConsultaProductos() {
         when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
         when(listaRepository.findByGrupoGrupoId(10L)).thenReturn(List.of());
@@ -230,6 +302,7 @@ class ListasServiceTest {
 
         assertFalse(casa.getListas().contains(desayuno));
         assertNull(desayuno.getGrupo());
+        verify(listaAncladaRepository).borrarAnclajesDeLista(4L);
     }
 
     private Lista lista(Long id, String nombre, TipoLista tipo, LocalDate fechaEvento, LocalDateTime creada) {

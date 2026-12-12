@@ -209,7 +209,37 @@ class ListasValidationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void anclarYDesanclarDevuelven204ConElUsuarioDelToken() throws Exception {
+        mockMvc.perform(put("/api/grupos/5/listas/3/anclaje"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/grupos/5/listas/3/anclaje"))
+                .andExpect(status().isNoContent());
+
+        verify(listasPort).anclarLista(5L, 3L, 1L);
+        verify(listasPort).desanclarLista(5L, 3L, 1L);
+    }
+
+    @Test
+    void anclarConIdNoPositivoDevuelve400() throws Exception {
+        mockMvc.perform(put("/api/grupos/5/listas/0/anclaje"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(delete("/api/grupos/-1/listas/3/anclaje"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(listasPort);
+    }
+
+    @Test
+    void anclarUnaListaDeUnGrupoAjenoDevuelve403() throws Exception {
+        doThrow(new GrupoNoAutorizadoException("Solo los miembros del grupo pueden ver y gestionar sus listas."))
+                .when(listasPort).anclarLista(5L, 3L, 1L);
+
+        mockMvc.perform(put("/api/grupos/5/listas/3/anclaje"))
+                .andExpect(status().isForbidden());
+    }
+
     private ListaResponse respuesta(TipoLista tipo, LocalDate fechaEvento) {
-        return new ListaResponse(3L, 5L, "Barbacoa", null, tipo, fechaEvento, null, 2, 1);
+        return new ListaResponse(3L, 5L, "Barbacoa", null, tipo, fechaEvento, null, 2, 1, false);
     }
 }
