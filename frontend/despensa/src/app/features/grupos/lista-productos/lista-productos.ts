@@ -5,26 +5,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { GrupoResponse } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
-import { ProductoResponse, UnidadMedida } from '../../../core/models/producto';
+import { ProductoResponse } from '../../../core/models/producto';
 import { UsuarioResumen } from '../../../core/models/usuario';
 import { AuthService } from '../../../core/services/auth.service';
 import { GruposService } from '../../../core/services/grupos.service';
 import { ListasService } from '../../../core/services/listas.service';
 import { ProductosService } from '../../../core/services/productos.service';
-import { eventoPasado, plural, porcentajeComprado, textoFechaEvento, textoProductos } from '../textos-lista';
+import { eventoPasado, plural, porcentajeComprado, textoCantidad, textoFechaEvento, textoProductos } from '../textos-lista';
 import { AnadirProducto } from './anadir-producto/anadir-producto';
-
-const FORMATO_CANTIDAD = new Intl.NumberFormat('es', { maximumFractionDigits: 3 });
-
-/** Cómo se lee cada unidad detrás de la cantidad: en singular y en plural. */
-const UNIDADES: Record<UnidadMedida, [string, string]> = {
-  UNIDADES: ['ud.', 'uds.'],
-  KG: ['kg', 'kg'],
-  G: ['g', 'g'],
-  L: ['L', 'L'],
-  ML: ['ml', 'ml'],
-  PAQUETES: ['paquete', 'paquetes'],
-};
 
 /** Por qué no se puede ver la lista: el grupo es ajeno, o la lista (o el grupo) no existe. */
 type SinAcceso = 'grupo' | 'lista' | null;
@@ -47,6 +35,7 @@ export class ListaProductos implements OnInit {
   private readonly listasService = inject(ListasService);
   private readonly productosService = inject(ProductosService);
 
+  protected readonly textoCantidad = textoCantidad;
   protected readonly grupo = signal<GrupoResponse | null>(null);
   protected readonly lista = signal<ListaResponse | null>(null);
   protected readonly productos = signal<ProductoResponse[]>([]);
@@ -131,15 +120,6 @@ export class ListaProductos implements OnInit {
 
   protected limpiarMensaje(): void {
     this.successMessage.set('');
-  }
-
-  /** "2 kg", "1 ud.", "1,5 L"; vacío si el producto no lleva cantidad. */
-  protected textoCantidad(producto: ProductoResponse): string {
-    if (producto.cantidad === null) {
-      return '';
-    }
-    const [singular, plural] = UNIDADES[producto.unidad ?? 'UNIDADES'];
-    return `${FORMATO_CANTIDAD.format(producto.cantidad)} ${producto.cantidad === 1 ? singular : plural}`;
   }
 
   /** "ti" si es el usuario de la sesión; si no, su nombre. */

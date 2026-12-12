@@ -138,6 +138,9 @@ cd frontend/despensa && npm test
 | `POST` | `/api/grupos/{id}/listas` | Crear una lista de compra o un evento |
 | `PUT` | `/api/grupos/{id}/listas/{listaId}` | Editar el nombre, la descripción, el tipo o la fecha de una lista |
 | `DELETE` | `/api/grupos/{id}/listas/{listaId}` | Borrar una lista con sus productos |
+| `PUT` | `/api/grupos/{id}/listas/{listaId}/anclaje` | Anclar una lista en mi inicio (solo para mí) |
+| `DELETE` | `/api/grupos/{id}/listas/{listaId}/anclaje` | Quitar una lista de mi inicio |
+| `GET` | `/api/inicio/listas` | Listas del inicio: primero las que he anclado y después hasta 6 con actividad reciente, con una vista previa de lo que queda por comprar |
 | `GET` | `/api/grupos/{id}/listas/{listaId}/productos` | Ver los productos de una lista (primero lo pendiente) |
 | `POST` | `/api/grupos/{id}/listas/{listaId}/productos` | Añadir un producto (409 si ya está apuntado y sin comprar) |
 | `GET` | `/api/grupos/{id}/listas/{listaId}/productos/sugerencias?texto=` | Sugerir nombres al escribir: primero el historial del grupo y después el catálogo de productos comunes |
@@ -157,6 +160,7 @@ cd frontend/despensa && npm test
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
 - Listas: página de cada grupo con sus listas de compra y eventos, y crear, editar y borrar listas.
 - Productos: página de cada lista con lo que queda por comprar y lo comprado, y añadir productos con cantidad, unidad y nota.
+- Inicio: las listas de todos mis grupos en grande, con una vista previa de los primeros productos por comprar; arriba las que he anclado (el anclaje es de cada usuario, tabla `lista_anclada`) y debajo las que se han movido hace poco. Debajo, mis grupos en tarjetas pequeñas.
 - Sugerencias al escribir un producto (desde 2 letras): primero lo que el grupo ya ha apuntado antes y después un catálogo de unos 230 productos comunes. El catálogo vive en la tabla `producto_catalogo`; al arrancar, la API añade los productos de `api/src/main/resources/catalogo-productos.json` que aún no estén (nunca borra ni cambia los que ya hay). No distingue tildes ni mayúsculas.
 
 ### 🛠️ Pendiente

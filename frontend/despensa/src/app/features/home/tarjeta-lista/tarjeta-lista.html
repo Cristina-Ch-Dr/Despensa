@@ -1,0 +1,71 @@
+<article class="home-list" [class.home-list--event]="lista().tipo === 'EVENTO'">
+	<div class="home-list__top">
+		<div class="home-list__tags">
+			@if (lista().tipo === 'EVENTO') {
+			<span class="list-tag list-tag--event">
+				<span class="icono icono--xs icono--calendar-today" aria-hidden="true"></span>
+				Evento
+			</span>
+			@if (lista().fechaEvento; as fecha) {
+			<span class="list-date" [class.list-date--past]="eventoPasado(lista())">
+				<span class="visually-hidden">Fecha: </span>{{ textoFecha(fecha) }}
+			</span>
+			}
+			} @else {
+			<span class="list-tag">
+				<span class="icono icono--xs icono--shopping-cart" aria-hidden="true"></span>
+				Compra
+			</span>
+			}
+			<span class="home-list__group">
+				<span class="visually-hidden">Grupo: </span>
+				<span class="icono icono--xs icono--grupos" aria-hidden="true"></span>
+				{{ lista().nombreGrupo }}
+			</span>
+		</div>
+		<button class="button-round home-list__pin" type="button"
+			[class.button-round--primary]="lista().anclada" [class.button-round--secondary]="!lista().anclada"
+			[attr.aria-label]="'Anclar ' + lista().nombre + ' en el inicio'" [attr.aria-pressed]="lista().anclada"
+			[title]="lista().anclada ? 'Quitar del inicio' : 'Anclar en el inicio'"
+			[attr.aria-busy]="anclando() || null" (click)="cambiarAnclaje.emit()">
+			<span class="icono icono--keep" aria-hidden="true"></span>
+		</button>
+	</div>
+
+	<h3><a class="home-list__link" [routerLink]="['/app/grupos', lista().grupoId, 'listas', lista().listaId]">{{
+			lista().nombre }}</a></h3>
+
+	@if (lista().vistaPrevia.length > 0) {
+	<ul class="preview" [attr.aria-label]="'Por comprar en ' + lista().nombre">
+		@for (producto of lista().vistaPrevia; track producto.productoId) {
+		<li class="preview__item">
+			<span class="preview__name">{{ producto.nombre }}</span>
+			@if (textoCantidad(producto)) {
+			<span class="preview__qty">{{ textoCantidad(producto) }}</span>
+			}
+		</li>
+		}
+	</ul>
+	@if (restantes() > 0) {
+	<p class="preview__more">y {{ restantes() }} más</p>
+	}
+	} @else if (lista().productosTotales > 0) {
+	<p class="preview__empty">
+		<span class="icono icono--sm icono--check-small" aria-hidden="true"></span> Todo comprado
+	</p>
+	} @else {
+	<p class="preview__empty">Aún no hay nada apuntado.</p>
+	}
+
+	<div class="home-list__footer">
+		<div class="list-progress">
+			<span class="list-progress__text">{{ textoProductos(lista()) }}</span>
+			<span class="list-progress__bar" aria-hidden="true">
+				<span [style.width.%]="porcentajeComprado(lista())"></span>
+			</span>
+		</div>
+		<span class="home-list__open" aria-hidden="true">
+			Abrir <span class="icono icono--sm icono--flecha-derecha"></span>
+		</span>
+	</div>
+</article>

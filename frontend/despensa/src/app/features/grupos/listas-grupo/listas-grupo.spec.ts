@@ -39,6 +39,7 @@ function lista(datos: Partial<ListaResponse>): ListaResponse {
     fechaCreacion: '2026-12-02T10:00:00',
     productosTotales: 0,
     productosPendientes: 0,
+    anclada: false,
     ...datos,
   };
 }
@@ -200,5 +201,41 @@ describe('ListasGrupo', () => {
     await fixture.whenStable();
 
     expect(texto()).toContain('Este grupo no existe o ya no formas parte de él.');
+  });
+
+  it('ancla una lista en el inicio y la desancla, marcando el botón como pulsado', async () => {
+    await abrir();
+    await cargar([lista({ listaId: 1, nombre: 'Compra semanal' })]);
+    const boton = () => elemento().querySelector('[aria-label="Anclar Compra semanal en el inicio"]') as HTMLButtonElement;
+    expect(boton().getAttribute('aria-pressed')).toBe('false');
+
+    boton().click();
+    await fixture.whenStable();
+    expect(boton().getAttribute('aria-pressed')).toBe('true');
+    expect(boton().getAttribute('aria-busy')).toBe('true');
+    // Mientras se guarda, otro clic no manda una segunda petición.
+    boton().click();
+    http.expectOne({ method: 'PUT', url: '/api/grupos/7/listas/1/anclaje' }).flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+    expect(texto()).toContain('"Compra semanal" está ahora en tu inicio.');
+    expect(boton().classList).toContain('button-round--primary');
+
+    boton().click();
+    http.expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/1/anclaje' }).flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+    expect(boton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('si no se puede anclar, deja la lista como estaba y lo explica', async () => {
+    await abrir();
+    await cargar([lista({ listaId: 1, nombre: 'Compra semanal' })]);
+    const boton = () => elemento().querySelector('[aria-label="Anclar Compra semanal en el inicio"]') as HTMLButtonElement;
+
+    boton().click();
+    http.expectOne({ method: 'PUT', url: '/api/grupos/7/listas/1/anclaje' }).flush(null, { status: 500, statusText: 'Error' });
+    await fixture.whenStable();
+
+    expect(boton().getAttribute('aria-pressed')).toBe('false');
+    expect(texto()).toContain('No hemos podido anclar "Compra semanal"');
   });
 });

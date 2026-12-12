@@ -375,6 +375,10 @@ a:focus-visible {
 	--icono: url(/assets/icons/inicio.svg);
 }
 
+.icono--keep {
+	--icono: url(/assets/icons/keep.svg);
+}
+
 .icono--light-mode {
 	--icono: url(/assets/icons/light_mode.svg);
 }

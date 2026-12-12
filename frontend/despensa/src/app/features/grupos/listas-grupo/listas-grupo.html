@@ -42,6 +42,7 @@
 	</header>
 
 	<p class="message message--success page-success" role="status">{{ successMessage() }}</p>
+	<p class="message message--error page-error" role="alert">{{ actionError() }}</p>
 
 	<section class="lists-section" aria-labelledby="lists-section-title">
 		<div class="section-heading">
@@ -93,10 +94,20 @@
 							<span [style.width.%]="porcentajeComprado(lista)"></span>
 						</span>
 					</div>
-					<button class="button-round button-round--secondary list-card__settings" type="button"
-						[attr.aria-label]="'Editar la lista ' + lista.nombre" title="Editar lista" (click)="abrirEditar(lista, $event)">
-						<span class="icono icono--ajustes" aria-hidden="true"></span>
-					</button>
+					<div class="list-card__actions">
+						<button class="button-round list-card__pin" type="button"
+							[class.button-round--primary]="lista.anclada" [class.button-round--secondary]="!lista.anclada"
+							[attr.aria-label]="'Anclar ' + lista.nombre + ' en el inicio'" [attr.aria-pressed]="lista.anclada"
+							[title]="lista.anclada ? 'Quitar del inicio' : 'Anclar en el inicio'"
+							[attr.aria-busy]="anclando().has(lista.listaId) || null"
+							(click)="cambiarAnclaje(lista)">
+							<span class="icono icono--keep" aria-hidden="true"></span>
+						</button>
+						<button class="button-round button-round--secondary list-card__settings" type="button"
+							[attr.aria-label]="'Editar la lista ' + lista.nombre" title="Editar lista" (click)="abrirEditar(lista, $event)">
+							<span class="icono icono--ajustes" aria-hidden="true"></span>
+						</button>
+					</div>
 				</div>
 			</li>
 			}

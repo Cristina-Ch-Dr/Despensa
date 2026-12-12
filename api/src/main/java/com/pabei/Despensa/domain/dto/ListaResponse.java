@@ -8,7 +8,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** Resumen de una lista de un grupo, con el recuento de sus productos (sin los productos). */
+/**
+ * Resumen de una lista de un grupo, con el recuento de sus productos (sin los productos) y si el
+ * usuario que la pide la tiene anclada en su inicio.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,4 +25,5 @@ public class ListaResponse {
     private LocalDateTime fechaCreacion;
     private long productosTotales;
     private long productosPendientes;
+    private boolean anclada;
 }

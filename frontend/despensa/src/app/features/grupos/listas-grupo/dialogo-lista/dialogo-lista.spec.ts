@@ -24,6 +24,7 @@ const barbacoa: ListaResponse = {
   fechaCreacion: '2026-12-02T10:00:00',
   productosTotales: 4,
   productosPendientes: 2,
+  anclada: false,
 };
 
 describe('DialogoLista', () => {

@@ -11,6 +11,7 @@ import com.pabei.Despensa.domain.model.Usuario;
 import com.pabei.Despensa.domain.ports.GruposPort;
 import com.pabei.Despensa.domain.repository.GrupoRepository;
 import com.pabei.Despensa.domain.repository.InvitacionGrupoRepository;
+import com.pabei.Despensa.domain.repository.ListaAncladaRepository;
 import com.pabei.Despensa.domain.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class GruposService implements GruposPort {
     private final GrupoRepository grupoRepository;
     private final UsuarioRepository usuarioRepository;
     private final InvitacionGrupoRepository invitacionGrupoRepository;
+    private final ListaAncladaRepository listaAncladaRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -89,9 +91,13 @@ public class GruposService implements GruposPort {
         grupo.quitarMiembro(usuario);
         if (grupo.getUsuarios().isEmpty()) {
             // Sin miembros nadie podría volver a ver el grupo: se borra con sus listas y productos
-            // (cascade) y antes sus invitaciones, que lo referencian.
+            // (cascade) y antes lo que los referencia: sus invitaciones y los anclajes de sus listas.
             invitacionGrupoRepository.deleteAllByGrupo_GrupoId(grupoId);
+            listaAncladaRepository.borrarAnclajesDeGrupo(grupoId);
             grupoRepository.delete(grupo);
+        } else {
+            // Quien sale ya no puede ver las listas del grupo: deja de tenerlas ancladas en su inicio.
+            listaAncladaRepository.borrarAnclajesDelUsuarioEnGrupo(usuarioId, grupoId);
         }
     }
 

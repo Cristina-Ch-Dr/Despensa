@@ -171,10 +171,17 @@ h3 {
 	padding-top: .75rem;
 }
 
-/* Ajustes de la lista: botón redondo por encima del enlace que cubre la tarjeta. */
-.list-card__settings {
+/* Anclar y ajustes: botones redondos por encima del enlace que cubre la tarjeta. */
+.list-card__actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: .4rem;
 	position: relative;
 	z-index: 1;
+}
+
+.page-error:not(:empty) {
+	margin: 0 0 1rem;
 }
 
 @media (max-width: 560px) {

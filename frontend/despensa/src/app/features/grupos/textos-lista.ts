@@ -1,10 +1,25 @@
 import { ListaResponse } from '../../core/models/lista';
+import { UnidadMedida } from '../../core/models/producto';
 
 /*
- * Textos y cálculos sobre una lista que comparten la página del grupo y la página de la lista.
+ * Textos y cálculos sobre una lista que comparten el inicio, la página del grupo y la página de la lista.
  */
 
 const FORMATO_FECHA = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' });
+const FORMATO_CANTIDAD = new Intl.NumberFormat('es', { maximumFractionDigits: 3 });
+
+/** Cómo se lee cada unidad detrás de la cantidad: en singular y en plural. */
+const UNIDADES: Record<UnidadMedida, [string, string]> = {
+  UNIDADES: ['ud.', 'uds.'],
+  KG: ['kg', 'kg'],
+  G: ['g', 'g'],
+  L: ['L', 'L'],
+  ML: ['ml', 'ml'],
+  PAQUETES: ['paquete', 'paquetes'],
+};
+
+/** Lo que hace falta de una lista para contar sus productos: vale tanto la del grupo como la del inicio. */
+type RecuentoLista = Pick<ListaResponse, 'productosTotales' | 'productosPendientes'>;
 
 /** "1 producto", "3 productos". */
 export function plural(cantidad: number, singular: string, plural: string): string {
@@ -25,12 +40,12 @@ export function textoFechaEvento(fecha: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export function eventoPasado(lista: ListaResponse): boolean {
+export function eventoPasado(lista: Pick<ListaResponse, 'fechaEvento'>): boolean {
   return !!lista.fechaEvento && fechaLocal(lista.fechaEvento) < hoy();
 }
 
 /** "Sin productos todavía", "Todo comprado (3 productos)" o "2 por comprar de 5". */
-export function textoProductos(lista: ListaResponse): string {
+export function textoProductos(lista: RecuentoLista): string {
   if (lista.productosTotales === 0) {
     return 'Sin productos todavía';
   }
@@ -41,11 +56,20 @@ export function textoProductos(lista: ListaResponse): string {
 }
 
 /** Porcentaje comprado, para la barra de progreso. */
-export function porcentajeComprado(lista: ListaResponse): number {
+export function porcentajeComprado(lista: RecuentoLista): number {
   if (lista.productosTotales === 0) {
     return 0;
   }
   return Math.round(((lista.productosTotales - lista.productosPendientes) / lista.productosTotales) * 100);
+}
+
+/** "2 kg", "1 ud.", "1,5 L"; vacío si el producto no lleva cantidad. */
+export function textoCantidad(producto: { cantidad: number | null; unidad: UnidadMedida | null }): string {
+  if (producto.cantidad === null) {
+    return '';
+  }
+  const [singular, plural] = UNIDADES[producto.unidad ?? 'UNIDADES'];
+  return `${FORMATO_CANTIDAD.format(producto.cantidad)} ${producto.cantidad === 1 ? singular : plural}`;
 }
 
 /** Las fechas de evento llegan como "AAAA-MM-DD": se leen en hora local para no cambiar de día. */

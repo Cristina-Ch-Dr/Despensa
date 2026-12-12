@@ -2,6 +2,8 @@ package com.pabei.Despensa.domain.repository;
 
 import com.pabei.Despensa.domain.model.Lista;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,4 +20,12 @@ public interface ListaRepository extends JpaRepository<Lista, Long> {
 
     /** Como el anterior, pero sin contar la propia lista: sirve para renombrarla. */
     boolean existsByGrupoGrupoIdAndNombreIgnoreCaseAndListaIdNot(Long grupoId, String nombre, Long listaId);
+
+    /** Todas las listas de los grupos de los que el usuario es miembro, con su grupo ya cargado. */
+    @Query("""
+            select l from Lista l
+            join fetch l.grupo g
+            where exists (select 1 from g.usuarios u where u.usuarioId = :usuarioId)
+            """)
+    List<Lista> findListasDelUsuario(@Param("usuarioId") Long usuarioId);
 }
