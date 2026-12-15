@@ -123,9 +123,7 @@
 
 	<!-- Barra para apuntar productos: se queda fija abajo mientras se recorre la lista. -->
 	<div class="composer">
-		<p class="message message--success page-success composer__message" role="status">{{ successMessage() }}</p>
-		<app-anadir-producto [grupoId]="grupoId" [listaId]="lista.listaId" (anadido)="productoAnadido($event)"
-			(editando)="limpiarMensaje()" />
+		<app-anadir-producto [grupoId]="grupoId" [listaId]="lista.listaId" (anadido)="productoAnadido($event)" />
 	</div>
 	}
 </section>

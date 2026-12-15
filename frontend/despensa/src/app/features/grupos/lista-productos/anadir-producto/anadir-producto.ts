@@ -70,8 +70,6 @@ export class AnadirProducto {
   readonly listaId = input.required<number>();
   /** Se emite con el producto tal y como lo devuelve la API. */
   readonly anadido = output<ProductoResponse>();
-  /** Se emite al empezar a escribir, para que la página quite el último mensaje de éxito. */
-  readonly editando = output<void>();
 
   private readonly nombreInput = viewChild.required<ElementRef<HTMLInputElement>>('nombreInput');
   private readonly cantidadInput = viewChild<ElementRef<HTMLInputElement>>('cantidadInput');
@@ -149,7 +147,6 @@ export class AnadirProducto {
       this.cantidadError.set('');
     }
     this.saveError.set('');
-    this.editando.emit();
   }
 
   /** Flechas para moverse por las sugerencias, Enter para elegir la marcada y Escape para cerrarlas. */

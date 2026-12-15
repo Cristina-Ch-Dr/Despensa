@@ -8,6 +8,7 @@ import { ListaResponse } from '../../../core/models/lista';
 import { ProductoResponse } from '../../../core/models/producto';
 import { UsuarioResumen } from '../../../core/models/usuario';
 import { AuthService } from '../../../core/services/auth.service';
+import { AvisosService } from '../../../core/services/avisos.service';
 import { GruposService } from '../../../core/services/grupos.service';
 import { ListasService } from '../../../core/services/listas.service';
 import { ProductosService } from '../../../core/services/productos.service';
@@ -31,6 +32,7 @@ export class ListaProductos implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
+  private readonly avisos = inject(AvisosService);
   private readonly gruposService = inject(GruposService);
   private readonly listasService = inject(ListasService);
   private readonly productosService = inject(ProductosService);
@@ -42,7 +44,6 @@ export class ListaProductos implements OnInit {
   protected readonly isLoading = signal(true);
   protected readonly loadError = signal('');
   protected readonly sinAcceso = signal<SinAcceso>(null);
-  protected readonly successMessage = signal('');
 
   protected readonly pendientes = computed(() => this.productos().filter((producto) => !producto.comprado));
   protected readonly comprados = computed(() => this.productos().filter((producto) => producto.comprado));
@@ -68,7 +69,6 @@ export class ListaProductos implements OnInit {
     this.isLoading.set(true);
     this.loadError.set('');
     this.sinAcceso.set(null);
-    this.successMessage.set('');
     if (!this.esIdValido(this.grupoId) || !this.esIdValido(this.listaId)) {
       this.mostrarSinAcceso(this.esIdValido(this.grupoId) ? 'lista' : 'grupo');
       return;
@@ -115,11 +115,7 @@ export class ListaProductos implements OnInit {
           }
         : lista,
     );
-    this.successMessage.set(`"${producto.nombre}" añadido a la lista.`);
-  }
-
-  protected limpiarMensaje(): void {
-    this.successMessage.set('');
+    this.avisos.mostrar(`"${producto.nombre}" añadido a la lista.`);
   }
 
   /** "ti" si es el usuario de la sesión; si no, su nombre. */

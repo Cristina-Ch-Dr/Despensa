@@ -4,6 +4,7 @@ import { finalize, forkJoin } from 'rxjs';
 import { GrupoResponse, MiembroGrupo } from '../../core/models/grupo';
 import { ListaInicio } from '../../core/models/lista';
 import { AuthService } from '../../core/services/auth.service';
+import { AvisosService } from '../../core/services/avisos.service';
 import { GruposService } from '../../core/services/grupos.service';
 import { InicioService } from '../../core/services/inicio.service';
 import { ListasService } from '../../core/services/listas.service';
@@ -26,6 +27,7 @@ const MAX_AVATARES = 3;
 })
 export class Home implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly avisos = inject(AvisosService);
   private readonly inicioService = inject(InicioService);
   private readonly gruposService = inject(GruposService);
   private readonly listasService = inject(ListasService);
@@ -42,7 +44,6 @@ export class Home implements OnInit {
   protected readonly recientes = computed(() => this.listas().filter((lista) => !lista.anclada));
   protected readonly isLoading = signal(true);
   protected readonly loadError = signal('');
-  protected readonly successMessage = signal('');
   protected readonly actionError = signal('');
   /**
    * Listas cuyo anclaje se está guardando, para no mandar dos cambios a la vez. El botón no se
@@ -82,7 +83,6 @@ export class Home implements OnInit {
       return;
     }
     const anclar = !lista.anclada;
-    this.successMessage.set('');
     this.actionError.set('');
     this.anclando.update((ids) => new Set(ids).add(lista.listaId));
 
@@ -94,7 +94,7 @@ export class Home implements OnInit {
         this.listas.update((listas) =>
           listas.map((actual) => (actual.listaId === lista.listaId ? { ...actual, anclada: anclar } : actual)),
         );
-        this.successMessage.set(anclar
+        this.avisos.mostrar(anclar
           ? `"${lista.nombre}" anclada en tu inicio.`
           : `"${lista.nombre}" ya no está anclada.`);
         this.enfocarAnclaje(lista.listaId);

@@ -48,11 +48,6 @@ h2 {
 	min-height: 1em;
 }
 
-/* Región viva siempre presente para que el lector de pantalla anuncie el resultado de cada acción. */
-.page-success:not(:empty) {
-	margin: 0 0 1rem;
-}
-
 .error-state a {
 	text-decoration: none;
 }

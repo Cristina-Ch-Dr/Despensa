@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { GrupoResponse, InvitacionGrupoResponse } from '../../core/models/grupo';
+import { AvisosService } from '../../core/services/avisos.service';
 import { Grupos } from './grupos';
 
 const carlos = { usuarioId: 3, nombre: 'Carlos', apellidos: 'Ruiz', email: 'carlos@example.com' };
@@ -52,6 +53,11 @@ describe('Grupos', () => {
 
   function texto(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  /** Mensajes de los avisos tipo toast que hay en pantalla (los pinta <app-avisos>, en la raíz). */
+  function avisosVisibles(): string[] {
+    return TestBed.inject(AvisosService).avisos().map((aviso) => aviso.mensaje);
   }
 
   it('muestra los grupos del usuario con sus miembros y listas', async () => {
@@ -110,7 +116,7 @@ describe('Grupos', () => {
     const titulos = [...fixture.nativeElement.querySelectorAll('.group-card h3')].map((h) => h.textContent);
     expect(titulos).toEqual(['Viaje', 'Casa']);
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
-    expect(texto()).toContain('Grupo "Viaje" creado.');
+    expect(avisosVisibles()).toContain('Grupo "Viaje" creado.');
   });
 
   it('no llama a la API si el nombre está vacío', async () => {
@@ -167,7 +173,7 @@ describe('Grupos', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
-    expect(texto()).toContain('Invitación enviada a Carlos.');
+    expect(avisosVisibles()).toContain('Invitación enviada a Carlos.');
     expect(texto()).toContain('2 miembros');
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.invite-button'));
   });
@@ -212,7 +218,7 @@ describe('Grupos', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
-    expect(texto()).toContain('Has salido de "Casa".');
+    expect(avisosVisibles()).toContain('Has salido de "Casa".');
     expect(texto()).toContain('Todavía no perteneces a ningún grupo');
   });
 
@@ -228,7 +234,7 @@ describe('Grupos', () => {
     http.expectOne('/api/grupos').flush([{ ...casa, miembros: [...casa.miembros, carlos] }]);
     await fixture.whenStable();
 
-    expect(texto()).toContain('Te has unido a "Casa".');
+    expect(avisosVisibles()).toContain('Te has unido a "Casa".');
     expect(texto()).not.toContain('te invita a unirte');
     expect(texto()).toContain('3 miembros');
   });

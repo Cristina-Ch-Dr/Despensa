@@ -106,11 +106,6 @@ textarea.form-control {
 	padding: .5rem 1rem;
 }
 
-/* Región viva siempre presente para que el lector de pantalla anuncie el resultado de cada acción. */
-.page-success:not(:empty) {
-	margin: 1rem 0 .25rem;
-}
-
 /* --- Listado --- */
 
 .groups-section {

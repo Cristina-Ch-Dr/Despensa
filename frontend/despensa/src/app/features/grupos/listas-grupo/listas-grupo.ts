@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { GrupoResponse, MiembroGrupo } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
+import { AvisosService } from '../../../core/services/avisos.service';
 import { GruposService } from '../../../core/services/grupos.service';
 import { ListasService } from '../../../core/services/listas.service';
 import { eventoPasado, plural, porcentajeComprado, textoFechaEvento, textoProductos } from '../textos-lista';
@@ -29,6 +30,7 @@ type DialogoAbierto = { modo: 'crear' } | { modo: 'editar'; lista: ListaResponse
 export class ListasGrupo implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly avisos = inject(AvisosService);
   private readonly gruposService = inject(GruposService);
   private readonly listasService = inject(ListasService);
 
@@ -46,7 +48,6 @@ export class ListasGrupo implements OnInit {
   protected readonly loadError = signal('');
   /** El grupo no existe o el usuario ya no es miembro: no tiene sentido reintentar. */
   protected readonly sinAcceso = signal(false);
-  protected readonly successMessage = signal('');
   protected readonly actionError = signal('');
   /**
    * Listas cuyo anclaje se está guardando, para no mandar dos cambios a la vez. El botón no se
@@ -100,13 +101,11 @@ export class ListasGrupo implements OnInit {
 
   protected abrirNuevaLista(event: MouseEvent): void {
     this.disparadorDialogo = event.currentTarget as HTMLElement;
-    this.successMessage.set('');
     this.dialogo.set({ modo: 'crear' });
   }
 
   protected abrirEditar(lista: ListaResponse, event: MouseEvent): void {
     this.disparadorDialogo = event.currentTarget as HTMLElement;
-    this.successMessage.set('');
     this.dialogo.set({ modo: 'editar', lista });
   }
 
@@ -114,10 +113,10 @@ export class ListasGrupo implements OnInit {
     if (creada) {
       this.listas.update((listas) => [lista, ...listas]);
       this.cambiarNumeroListas(1);
-      this.successMessage.set(`Lista "${lista.nombre}" creada.`);
+      this.avisos.mostrar(`Lista "${lista.nombre}" creada.`);
     } else {
       this.listas.update((listas) => listas.map((actual) => (actual.listaId === lista.listaId ? lista : actual)));
-      this.successMessage.set(`Lista "${lista.nombre}" guardada.`);
+      this.avisos.mostrar(`Lista "${lista.nombre}" guardada.`);
     }
     // El orden depende de las fechas de los eventos: se pide a la API sin quitar lo que ya se ve.
     this.recargarListas();
@@ -128,7 +127,7 @@ export class ListasGrupo implements OnInit {
     this.cambiarNumeroListas(-1);
     // El botón que abrió el diálogo desaparece con la tarjeta: el foco vuelve a "Nueva lista".
     this.disparadorDialogo = null;
-    this.successMessage.set(`Lista "${lista.nombre}" borrada.`);
+    this.avisos.mostrar(`Lista "${lista.nombre}" borrada.`);
   }
 
   /**
@@ -140,7 +139,6 @@ export class ListasGrupo implements OnInit {
       return;
     }
     const anclar = !lista.anclada;
-    this.successMessage.set('');
     this.actionError.set('');
     this.marcarAnclada(lista.listaId, anclar);
     this.anclando.update((ids) => new Set(ids).add(lista.listaId));
@@ -153,7 +151,7 @@ export class ListasGrupo implements OnInit {
       restantes.delete(lista.listaId);
       return restantes;
     }))).subscribe({
-      next: () => this.successMessage.set(anclar
+      next: () => this.avisos.mostrar(anclar
         ? `"${lista.nombre}" está ahora en tu inicio.`
         : `"${lista.nombre}" ya no está anclada en tu inicio.`),
       error: () => {

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { GrupoResponse } from '../../core/models/grupo';
 import { ListaInicio } from '../../core/models/lista';
 import { AuthService } from '../../core/services/auth.service';
+import { AvisosService } from '../../core/services/avisos.service';
 import { Home } from './home';
 
 const casa: GrupoResponse = {
@@ -87,6 +88,11 @@ describe('Home', () => {
     return elemento().textContent ?? '';
   }
 
+  /** Mensajes de los avisos tipo toast que hay en pantalla (los pinta <app-avisos>, en la raíz). */
+  function avisosVisibles(): string[] {
+    return TestBed.inject(AvisosService).avisos().map((aviso) => aviso.mensaje);
+  }
+
   it('saluda por el nombre y separa las listas ancladas de las recientes', async () => {
     await cargar([barbacoa, compraSemanal]);
 
@@ -138,7 +144,7 @@ describe('Home', () => {
     (elemento().querySelector('[aria-label="Anclar Compra semanal en el inicio"]') as HTMLButtonElement).click();
     http.expectOne({ method: 'PUT', url: '/api/grupos/7/listas/1/anclaje' }).flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
-    expect(texto()).toContain('"Compra semanal" anclada en tu inicio.');
+    expect(avisosVisibles()).toContain('"Compra semanal" anclada en tu inicio.');
 
     http.expectOne('/api/inicio/listas').flush([{ ...compraSemanal, anclada: true }, barbacoa]);
     await fixture.whenStable();

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GrupoResponse, InvitacionGrupoResponse, MiembroGrupo } from '../../core/models/grupo';
+import { AvisosService } from '../../core/services/avisos.service';
 import { GruposService } from '../../core/services/grupos.service';
 import { AjustesGrupo, SalidaGrupo } from './ajustes-grupo/ajustes-grupo';
 import { InvitacionesRecibidas, InvitacionRespondida } from './invitaciones-recibidas/invitaciones-recibidas';
@@ -26,6 +27,7 @@ const MAX_AVATARES = 4;
   templateUrl: './grupos.html',
 })
 export class Grupos implements OnInit {
+  private readonly avisos = inject(AvisosService);
   private readonly gruposService = inject(GruposService);
   private readonly injector = inject(Injector);
 
@@ -39,7 +41,6 @@ export class Grupos implements OnInit {
   protected readonly mostrarFormulario = signal(false);
   protected readonly isCreating = signal(false);
   protected readonly createError = signal('');
-  protected readonly successMessage = signal('');
   /** Grupo cuyo diálogo de "Invitar amigos" está abierto. */
   protected readonly grupoInvitando = signal<GrupoResponse | null>(null);
   /** Grupo cuyo diálogo de "Ajustes" está abierto. */
@@ -68,7 +69,6 @@ export class Grupos implements OnInit {
 
   protected abrirFormulario(): void {
     this.createError.set('');
-    this.successMessage.set('');
     this.mostrarFormulario.set(true);
     afterNextRender(() => this.nombreInput()?.nativeElement.focus(), { injector: this.injector });
   }
@@ -87,7 +87,6 @@ export class Grupos implements OnInit {
     const descripcion = String(datos.get('descripcion') ?? '').trim();
 
     this.createError.set('');
-    this.successMessage.set('');
     if (!nombre) {
       this.createError.set('Ponle un nombre al grupo.');
       this.nombreInput()?.nativeElement.focus();
@@ -102,7 +101,7 @@ export class Grupos implements OnInit {
         this.grupos.update((grupos) => [grupo, ...grupos]);
         form.reset();
         this.cerrarFormulario();
-        this.successMessage.set(`Grupo "${grupo.nombre}" creado.`);
+        this.avisos.mostrar(`Grupo "${grupo.nombre}" creado.`);
       },
       error: (error: HttpErrorResponse) => {
         this.isCreating.set(false);
@@ -113,14 +112,13 @@ export class Grupos implements OnInit {
 
   protected abrirInvitarAmigos(grupo: GrupoResponse, event: MouseEvent): void {
     this.disparadorDialogo = event.currentTarget as HTMLElement;
-    this.successMessage.set('');
     this.grupoInvitando.set(grupo);
   }
 
   protected amigosInvitados(invitaciones: InvitacionGrupoResponse[]): void {
     const nombres = invitaciones.map((invitacion) => invitacion.invitado.nombre);
     const quienes = new Intl.ListFormat('es', { type: 'conjunction' }).format(nombres);
-    this.successMessage.set(
+    this.avisos.mostrar(
       `${invitaciones.length === 1 ? 'Invitación enviada' : 'Invitaciones enviadas'} a ${quienes}.`,
     );
   }
@@ -133,7 +131,6 @@ export class Grupos implements OnInit {
 
   protected abrirAjustes(grupo: GrupoResponse, event: MouseEvent): void {
     this.disparadorDialogo = event.currentTarget as HTMLElement;
-    this.successMessage.set('');
     this.grupoAjustes.set(grupo);
   }
 
@@ -149,7 +146,7 @@ export class Grupos implements OnInit {
     this.grupos.update((grupos) => grupos.filter((actual) => actual.grupoId !== grupo.grupoId));
     // El botón que abrió el diálogo desaparece con la tarjeta: el foco vuelve a "Nuevo grupo".
     this.disparadorDialogo = null;
-    this.successMessage.set(
+    this.avisos.mostrar(
       borrado
         ? `Has salido de "${grupo.nombre}" y el grupo se ha borrado.`
         : `Has salido de "${grupo.nombre}".`,
@@ -170,9 +167,9 @@ export class Grupos implements OnInit {
     if (aceptada) {
       // El grupo trae miembros y listas que no vienen en la invitación: se recarga el listado.
       this.cargarGrupos();
-      this.successMessage.set(`Te has unido a "${invitacion.nombreGrupo}".`);
+      this.avisos.mostrar(`Te has unido a "${invitacion.nombreGrupo}".`);
     } else {
-      this.successMessage.set(`Has rechazado la invitación a "${invitacion.nombreGrupo}".`);
+      this.avisos.mostrar(`Has rechazado la invitación a "${invitacion.nombreGrupo}".`);
     }
   }
 
