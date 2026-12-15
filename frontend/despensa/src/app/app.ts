@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Avisos } from './core/layout/avisos/avisos';
 import { TemaService } from './core/services/tema.service';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [Avisos, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
