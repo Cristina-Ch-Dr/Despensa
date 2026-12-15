@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of } from 'rxjs';
 import { GrupoResponse } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
+import { AvisosService } from '../../../core/services/avisos.service';
 import { ListasGrupo } from './listas-grupo';
 
 const casa: GrupoResponse = {
@@ -88,6 +89,11 @@ describe('ListasGrupo', () => {
     return elemento().textContent ?? '';
   }
 
+  /** Mensajes de los avisos tipo toast que hay en pantalla (los pinta <app-avisos>, en la raíz). */
+  function avisosVisibles(): string[] {
+    return TestBed.inject(AvisosService).avisos().map((aviso) => aviso.mensaje);
+  }
+
   it('muestra el grupo y sus listas con el tipo, la fecha y lo que queda por comprar', async () => {
     await abrir();
     await cargar([
@@ -146,7 +152,7 @@ describe('ListasGrupo', () => {
     const creada = lista({ listaId: 5, nombre: 'Desayuno' });
     http.expectOne({ method: 'POST', url: '/api/grupos/7/listas' }).flush(creada);
     await fixture.whenStable();
-    expect(texto()).toContain('Lista "Desayuno" creada.');
+    expect(avisosVisibles()).toContain('Lista "Desayuno" creada.');
     expect(elemento().querySelectorAll('.list-card').length).toBe(2);
     expect(elemento().querySelector('dialog')).toBeNull();
 
@@ -168,7 +174,7 @@ describe('ListasGrupo', () => {
     http.expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/2' }).flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    expect(texto()).toContain('Lista "Limpieza" borrada.');
+    expect(avisosVisibles()).toContain('Lista "Limpieza" borrada.');
     expect([...elemento().querySelectorAll('.list-card h3')].map((h) => h.textContent)).toEqual(['Compra semanal']);
   });
 
@@ -217,7 +223,7 @@ describe('ListasGrupo', () => {
     boton().click();
     http.expectOne({ method: 'PUT', url: '/api/grupos/7/listas/1/anclaje' }).flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
-    expect(texto()).toContain('"Compra semanal" está ahora en tu inicio.');
+    expect(avisosVisibles()).toContain('"Compra semanal" está ahora en tu inicio.');
     expect(boton().classList).toContain('button-round--primary');
 
     boton().click();

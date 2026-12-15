@@ -1,0 +1,29 @@
+<!--
+	Región viva siempre presente y separada de los avisos visibles: así el lector de pantalla
+	anuncia solo el mensaje nuevo, sin leer también el botón de cerrar.
+-->
+<div class="visually-hidden" role="status">
+	@for (aviso of avisos(); track aviso.id) {
+	<p>{{ aviso.mensaje }}</p>
+	}
+</div>
+
+<!-- Siempre en el DOM para que el último aviso pueda salir con su animación. -->
+<div class="avisos">
+	<ul class="avisos__lista" aria-label="Avisos">
+		@for (aviso of avisos(); track aviso.id) {
+		<li class="aviso" animate.enter="aviso--entra" animate.leave="aviso--sale"
+			(mouseenter)="avisosService.pausar(aviso.id)" (mouseleave)="avisosService.reanudar(aviso.id)"
+			(focusin)="avisosService.pausar(aviso.id)" (focusout)="avisosService.reanudar(aviso.id)">
+			<span class="aviso__icono" aria-hidden="true">
+				<span class="icono icono--check-small"></span>
+			</span>
+			<p class="aviso__mensaje">{{ aviso.mensaje }}</p>
+			<button class="aviso__cerrar" type="button" aria-label="Cerrar aviso" title="Cerrar aviso"
+				(click)="avisosService.cerrar(aviso.id)">
+				<span class="icono icono--sm icono--cerrar" aria-hidden="true"></span>
+			</button>
+		</li>
+		}
+	</ul>
+</div>

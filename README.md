@@ -162,6 +162,7 @@ cd frontend/despensa && npm test
 - Productos: página de cada lista con lo que queda por comprar y lo comprado, y añadir productos con cantidad, unidad y nota.
 - Inicio: las listas de todos mis grupos en grande, con una vista previa de los primeros productos por comprar; arriba las que he anclado (el anclaje es de cada usuario, tabla `lista_anclada`) y debajo las que se han movido hace poco. Debajo, mis grupos en tarjetas pequeñas.
 - Sugerencias al escribir un producto (desde 2 letras): primero lo que el grupo ya ha apuntado antes y después un catálogo de unos 230 productos comunes. El catálogo vive en la tabla `producto_catalogo`; al arrancar, la API añade los productos de `api/src/main/resources/catalogo-productos.json` que aún no estén (nunca borra ni cambia los que ya hay). No distingue tildes ni mayúsculas.
+- Avisos tipo toast: al crear, guardar, borrar, anclar, añadir un producto o gestionar solicitudes e invitaciones sale un aviso pequeño que se va solo (bajo la cabecera, a la derecha, en ordenador y tablet, arriba en móvil). Los errores siguen junto a lo que ha fallado.
 
 ### 🛠️ Pendiente
 

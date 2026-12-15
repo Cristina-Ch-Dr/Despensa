@@ -6,6 +6,7 @@ import {
   DireccionSolicitudAmistad,
   SolicitudAmistadResponse,
 } from '../../../core/services/amigos.service';
+import { AvisosService } from '../../../core/services/avisos.service';
 
 @Component({
   imports: [RouterLink],
@@ -15,6 +16,7 @@ import {
 })
 export class Solicitudes implements OnInit {
   private readonly amigosService = inject(AmigosService);
+  private readonly avisos = inject(AvisosService);
 
   protected readonly solicitudesRecibidas = signal<SolicitudAmistadResponse[]>([]);
   protected readonly solicitudesEnviadas = signal<SolicitudAmistadResponse[]>([]);
@@ -25,9 +27,7 @@ export class Solicitudes implements OnInit {
   protected readonly recibidasError = signal('');
   protected readonly enviadasError = signal('');
   protected readonly sendError = signal('');
-  protected readonly sendSuccess = signal('');
   protected readonly gestionError = signal('');
-  protected readonly gestionSuccess = signal('');
 
   ngOnInit(): void {
     this.cargarSolicitudes('RECIBIDAS');
@@ -64,13 +64,12 @@ export class Solicitudes implements OnInit {
       .toLowerCase();
 
     this.sendError.set('');
-    this.sendSuccess.set('');
 
     this.isSending.set(true);
     this.amigosService.enviarSolicitud({ emailDestinatario }).subscribe({
       next: () => {
         this.isSending.set(false);
-        this.sendSuccess.set(`Solicitud enviada a ${emailDestinatario}.`);
+        this.avisos.mostrar(`Solicitud enviada a ${emailDestinatario}.`);
         form.reset();
         this.cargarSolicitudes('ENVIADAS');
       },
@@ -83,7 +82,6 @@ export class Solicitudes implements OnInit {
 
   protected responderSolicitud(solicitudId: number, accion: 'aceptar' | 'rechazar'): void {
     this.gestionError.set('');
-    this.gestionSuccess.set('');
 
     this.updatingSolicitudId.set(solicitudId);
     const responder =
@@ -95,7 +93,7 @@ export class Solicitudes implements OnInit {
       next: (response) => {
         this.updatingSolicitudId.set(null);
         const estado = response.estado === 'ACEPTADA' ? 'aceptada' : 'rechazada';
-        this.gestionSuccess.set(`Solicitud ${estado} correctamente.`);
+        this.avisos.mostrar(`Solicitud ${estado} correctamente.`);
         this.cargarSolicitudes('RECIBIDAS');
         this.cargarSolicitudes('ENVIADAS');
       },
@@ -108,13 +106,12 @@ export class Solicitudes implements OnInit {
 
   protected cancelarSolicitud(solicitudId: number): void {
     this.gestionError.set('');
-    this.gestionSuccess.set('');
 
     this.updatingSolicitudId.set(solicitudId);
     this.amigosService.cancelarSolicitud(solicitudId).subscribe({
       next: () => {
         this.updatingSolicitudId.set(null);
-        this.gestionSuccess.set('Solicitud cancelada.');
+        this.avisos.mostrar('Solicitud cancelada.');
         this.cargarSolicitudes('ENVIADAS');
       },
       error: (error: HttpErrorResponse) => {

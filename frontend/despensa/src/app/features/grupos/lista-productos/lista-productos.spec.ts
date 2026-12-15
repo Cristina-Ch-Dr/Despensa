@@ -7,6 +7,7 @@ import { GrupoResponse } from '../../../core/models/grupo';
 import { ListaResponse } from '../../../core/models/lista';
 import { ProductoResponse } from '../../../core/models/producto';
 import { AuthService } from '../../../core/services/auth.service';
+import { AvisosService } from '../../../core/services/avisos.service';
 import { ListaProductos } from './lista-productos';
 
 const ana = { usuarioId: 1, nombre: 'Ana', apellidos: 'López', email: 'ana@example.com' };
@@ -100,6 +101,11 @@ describe('ListaProductos', () => {
     return elemento().textContent ?? '';
   }
 
+  /** Mensajes de los avisos tipo toast que hay en pantalla (los pinta <app-avisos>, en la raíz). */
+  function avisosVisibles(): string[] {
+    return TestBed.inject(AvisosService).avisos().map((aviso) => aviso.mensaje);
+  }
+
   function nombres(selector: string): string[] {
     return [...elemento().querySelectorAll(`${selector} .product__name`)].map((nombre) => nombre.textContent ?? '');
   }
@@ -175,7 +181,7 @@ describe('ListaProductos', () => {
 
     expect(nombres('.products:not(.products--bought)')).toEqual(['Naranjas', 'Huevos', 'Café']);
     expect(texto()).toContain('3 por comprar de 4');
-    expect(elemento().querySelector('.page-success')?.textContent).toContain('"Café" añadido a la lista.');
+    expect(avisosVisibles()).toEqual(['"Café" añadido a la lista.']);
   });
 
   it('si no es miembro del grupo lo explica y ofrece volver a Mis grupos', async () => {

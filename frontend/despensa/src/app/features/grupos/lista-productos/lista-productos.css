@@ -60,22 +60,6 @@
 	z-index: 2;
 }
 
-/* Aviso de "añadido": una pastilla encima de la barra que solo se ve cuando hay mensaje. */
-.composer__message {
-	min-height: 0;
-}
-
-.composer__message:not(:empty) {
-	align-self: flex-start;
-	background: var(--surface-raised);
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	box-shadow: var(--float-shadow);
-	font-weight: 600;
-	margin: 0 0 .5rem;
-	padding: .35rem .85rem;
-}
-
 h2 {
 	font-size: 1.35rem;
 }

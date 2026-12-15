@@ -1,0 +1,121 @@
+/*
+ * Avisos tipo "toast". El contenedor no recibe clics: solo los avisos, para no tapar lo que hay
+ * debajo en el hueco que queda entre ellos.
+ */
+.avisos {
+	pointer-events: none;
+	position: fixed;
+	right: 1.5rem;
+	/* Justo debajo de la cabecera: abajo chocaría con la barra flotante de añadir productos. */
+	top: 6rem;
+	width: min(23rem, calc(100vw - 3rem));
+	/* Por encima de la barra de navegación y de la barra flotante de añadir productos. */
+	z-index: 10;
+}
+
+.avisos__lista {
+	display: flex;
+	/* El más nuevo, arriba del todo, que es donde se mira. */
+	flex-direction: column-reverse;
+	gap: .5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.aviso {
+	align-items: center;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
+	border-left: 4px solid var(--green);
+	border-radius: .5rem;
+	box-shadow: var(--float-shadow);
+	color: var(--ink);
+	display: flex;
+	gap: .65rem;
+	padding: .6rem .5rem .6rem .75rem;
+	pointer-events: auto;
+}
+
+.aviso__icono {
+	align-items: center;
+	background: var(--green-strong);
+	border-radius: 50%;
+	color: var(--on-primary);
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 1.6rem;
+	justify-content: center;
+	width: 1.6rem;
+}
+
+.aviso__mensaje {
+	flex: 1 1 auto;
+	font-size: .875rem;
+	font-weight: 600;
+	line-height: 1.35;
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.aviso__cerrar {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	color: var(--muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 2.25rem;
+	justify-content: center;
+	padding: 0;
+	transition: background 160ms ease, color 160ms ease;
+	width: 2.25rem;
+}
+
+.aviso__cerrar:hover {
+	background: var(--green-soft);
+	color: var(--forest);
+}
+
+.aviso__cerrar:focus-visible {
+	outline: 3px solid var(--green);
+	outline-offset: 1px;
+}
+
+/* Entran deslizándose desde arriba y salen apagándose. */
+.aviso--entra {
+	animation: aviso-entra 220ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.aviso--sale {
+	animation: aviso-sale 180ms ease-in forwards;
+}
+
+@keyframes aviso-entra {
+	from {
+		opacity: 0;
+		transform: translateY(-.75rem);
+	}
+}
+
+@keyframes aviso-sale {
+	to {
+		opacity: 0;
+		transform: scale(.96);
+	}
+}
+
+/* Móvil: arriba y a todo el ancho, encima de la cabecera para no robar sitio a la página. */
+@media (max-width: 700px) {
+	.avisos {
+		left: .75rem;
+		margin: 0 auto;
+		right: .75rem;
+		top: max(.75rem, env(safe-area-inset-top));
+		max-width: 28rem;
+		width: auto;
+	}
+}

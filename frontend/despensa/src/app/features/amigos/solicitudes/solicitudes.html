@@ -16,21 +16,17 @@
 			<div class="form-controls">
 				<input class="form-control" id="emailDestinatario" name="emailDestinatario" type="email"
 					autocomplete="email" maxlength="254" placeholder="nombre@ejemplo.com" required
-					[disabled]="isSending()" aria-describedby="send-error send-success" />
+					[disabled]="isSending()" aria-describedby="send-error" />
 				<button class="button-primary" type="submit" [disabled]="isSending()">
 					{{ isSending() ? 'Enviando...' : 'Enviar solicitud' }}
 				</button>
 			</div>
 			<p id="send-error" class="message message--error" aria-live="polite">{{ sendError() }}</p>
-			<p id="send-success" class="message message--success" aria-live="polite">{{ sendSuccess() }}</p>
 		</form>
 	</section>
 
 	@if (gestionError()) {
 	<p class="message message--error" role="alert">{{ gestionError() }}</p>
-	}
-	@if (gestionSuccess()) {
-	<p class="message message--success" role="status">{{ gestionSuccess() }}</p>
 	}
 
 	<div class="requests-grid">
@@ -108,4 +104,4 @@
 			}
 		</section>
 	</div>
-</section>
+</section>
