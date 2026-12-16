@@ -141,8 +141,13 @@ cd frontend/despensa && npm test
 | `PUT` | `/api/grupos/{id}/listas/{listaId}/anclaje` | Anclar una lista en mi inicio (solo para mí) |
 | `DELETE` | `/api/grupos/{id}/listas/{listaId}/anclaje` | Quitar una lista de mi inicio |
 | `GET` | `/api/inicio/listas` | Listas del inicio: primero las que he anclado y después hasta 6 con actividad reciente, con una vista previa de lo que queda por comprar |
-| `GET` | `/api/grupos/{id}/listas/{listaId}/productos` | Ver los productos de una lista (primero lo pendiente) |
+| `GET` | `/api/grupos/{id}/listas/{listaId}/productos` | Ver los productos de una lista (primero lo pendiente y después lo comprado, de lo último comprado a lo primero) |
 | `POST` | `/api/grupos/{id}/listas/{listaId}/productos` | Añadir un producto (409 si ya está apuntado y sin comprar) |
+| `PUT` | `/api/grupos/{id}/listas/{listaId}/productos/{productoId}` | Editar nombre, cantidad, unidad y nota (409 si queda igual que otro pendiente) |
+| `PUT` | `/api/grupos/{id}/listas/{listaId}/productos/{productoId}/comprado` | Marcarlo como comprado: guarda quién y cuándo (repetirlo no cambia nada) |
+| `DELETE` | `/api/grupos/{id}/listas/{listaId}/productos/{productoId}/comprado` | Devolverlo a lo pendiente (409 si ya se ha vuelto a apuntar otro igual) |
+| `DELETE` | `/api/grupos/{id}/listas/{listaId}/productos/{productoId}` | Quitar un producto de la lista |
+| `DELETE` | `/api/grupos/{id}/listas/{listaId}/productos/comprados` | Vaciar lo comprado de la lista |
 | `GET` | `/api/grupos/{id}/listas/{listaId}/productos/sugerencias?texto=` | Sugerir nombres al escribir: primero el historial del grupo y después el catálogo de productos comunes |
 
 ---
@@ -160,14 +165,13 @@ cd frontend/despensa && npm test
 - Grupos: crear grupos, ver mis grupos, editarlos, salir de ellos e invitar a amigos (la invitación se acepta, se rechaza o se cancela).
 - Listas: página de cada grupo con sus listas de compra y eventos, y crear, editar y borrar listas.
 - Productos: página de cada lista con lo que queda por comprar y lo comprado, y añadir productos con cantidad, unidad y nota.
+- Gestionar productos: tocar un producto lo marca como comprado (tachado en Comprados, con quién y cuándo) y tocarlo otra vez lo devuelve; el lápiz abre un diálogo para editarlo o quitarlo (con confirmación), y "Vaciar comprados" limpia la lista de una vez.
 - Inicio: las listas de todos mis grupos en grande, con una vista previa de los primeros productos por comprar; arriba las que he anclado (el anclaje es de cada usuario, tabla `lista_anclada`) y debajo las que se han movido hace poco. Debajo, mis grupos en tarjetas pequeñas.
 - Sugerencias al escribir un producto (desde 2 letras): primero lo que el grupo ya ha apuntado antes y después un catálogo de unos 230 productos comunes. El catálogo vive en la tabla `producto_catalogo`; al arrancar, la API añade los productos de `api/src/main/resources/catalogo-productos.json` que aún no estén (nunca borra ni cambia los que ya hay). No distingue tildes ni mayúsculas.
 - Avisos tipo toast: al crear, guardar, borrar, anclar, añadir un producto o gestionar solicitudes e invitaciones sale un aviso pequeño que se va solo (bajo la cabecera, a la derecha, en ordenador y tablet, arriba en móvil). Los errores siguen junto a lo que ha fallado.
 
 ### 🛠️ Pendiente
 
-- [ ] Productos: editar y quitar productos de una lista.
-- [ ] Marcar productos como comprados durante la compra.
 - [ ] Perfil de usuario.
 - [ ] Modo compra en el móvil para usarla cómodamente en el súper.
 
