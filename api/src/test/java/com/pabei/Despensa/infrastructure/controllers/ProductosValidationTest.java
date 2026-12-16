@@ -6,6 +6,7 @@ import com.pabei.Despensa.domain.dto.UsuarioResponse;
 import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.ProductoConflictoException;
+import com.pabei.Despensa.domain.exceptions.ProductoNoEncontradoException;
 import com.pabei.Despensa.domain.model.UnidadMedida;
 import com.pabei.Despensa.domain.ports.ProductosPort;
 import com.pabei.Despensa.infrastructure.exceptions.ApiExceptionHandler;
@@ -27,8 +28,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -147,6 +150,54 @@ class ProductosValidationTest {
                 .andExpect(jsonPath("$.detail").value("\"Leche\" ya está apuntado en esta lista."));
         mockMvc.perform(get("/api/grupos/5/listas/9/productos")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/grupos/6/listas/3/productos")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void editarMarcarDesmarcarQuitarYVaciarUsanElUsuarioDelToken() throws Exception {
+        ProductoRequest editada = new ProductoRequest("Naranjas", new BigDecimal("2"), UnidadMedida.KG, null);
+        when(productosPort.editarProducto(5L, 3L, 20L, 1L, editada)).thenReturn(respuesta());
+        when(productosPort.marcarComprado(5L, 3L, 20L, 1L)).thenReturn(respuesta());
+        when(productosPort.desmarcarComprado(5L, 3L, 20L, 1L)).thenReturn(respuesta());
+
+        mockMvc.perform(put("/api/grupos/5/listas/3/productos/20")
+                        .contentType("application/json")
+                        .content("""
+                                {"nombre": "Naranjas", "cantidad": 2, "unidad": "KG"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.productoId").value(20));
+        mockMvc.perform(put("/api/grupos/5/listas/3/productos/20/comprado")).andExpect(status().isOk());
+        mockMvc.perform(delete("/api/grupos/5/listas/3/productos/20/comprado")).andExpect(status().isOk());
+        mockMvc.perform(delete("/api/grupos/5/listas/3/productos/20")).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/grupos/5/listas/3/productos/comprados")).andExpect(status().isNoContent());
+
+        verify(productosPort).editarProducto(5L, 3L, 20L, 1L, editada);
+        verify(productosPort).marcarComprado(5L, 3L, 20L, 1L);
+        verify(productosPort).desmarcarComprado(5L, 3L, 20L, 1L);
+        verify(productosPort).quitarProducto(5L, 3L, 20L, 1L);
+        verify(productosPort).vaciarComprados(5L, 3L, 1L);
+    }
+
+    @Test
+    void editarConDatosInvalidosOIdsNoPositivosDa400() throws Exception {
+        mockMvc.perform(put("/api/grupos/5/listas/3/productos/20")
+                        .contentType("application/json")
+                        .content("""
+                                {"nombre": " ", "cantidad": 0}
+                                """))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(put("/api/grupos/5/listas/3/productos/0/comprado")).andExpect(status().isBadRequest());
+        mockMvc.perform(delete("/api/grupos/5/listas/3/productos/-4")).andExpect(status().isBadRequest());
+        verifyNoInteractions(productosPort);
+    }
+
+    @Test
+    void unProductoQueNoEstaEnLaListaDa404() throws Exception {
+        when(productosPort.marcarComprado(5L, 3L, 99L, 1L)).thenThrow(new ProductoNoEncontradoException(99L));
+
+        mockMvc.perform(put("/api/grupos/5/listas/3/productos/99/comprado"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No se encontró el producto con ID 99"));
     }
 
     private ProductoResponse respuesta() {

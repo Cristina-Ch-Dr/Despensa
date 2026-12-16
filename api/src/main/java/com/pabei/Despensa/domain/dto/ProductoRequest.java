@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Cuerpo para añadir (POST) un producto a una lista. Solo el nombre es obligatorio.
+ * Cuerpo para añadir (POST) o editar (PUT) un producto de una lista. Solo el nombre es obligatorio.
  * La unidad solo se guarda si hay cantidad; con cantidad y sin unidad se entiende que son unidades.
  */
 @Data

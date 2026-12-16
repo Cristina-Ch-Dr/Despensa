@@ -7,6 +7,7 @@ import com.pabei.Despensa.domain.exceptions.GrupoNoAutorizadoException;
 import com.pabei.Despensa.domain.exceptions.GrupoNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.ProductoConflictoException;
+import com.pabei.Despensa.domain.exceptions.ProductoNoEncontradoException;
 import com.pabei.Despensa.domain.model.Grupo;
 import com.pabei.Despensa.domain.model.Lista;
 import com.pabei.Despensa.domain.model.Producto;
@@ -115,7 +116,7 @@ class ProductosServiceTest {
         Producto leche = producto(1L, "Leche");
         Producto pan = producto(2L, "Pan");
         pan.marcarComprado(ana);
-        when(productoRepository.findByListaListaIdOrderByCompradoAscFechaCreacionAsc(4L)).thenReturn(List.of(leche, pan));
+        when(productoRepository.findByListaListaIdOrderByCompradoAscFechaCompraDescFechaCreacionAscProductoIdAsc(4L)).thenReturn(List.of(leche, pan));
 
         List<ProductoResponse> productos = productosService.listarProductos(10L, 4L, 1L);
 
@@ -147,6 +148,131 @@ class ProductosServiceTest {
                 productosService.anadirProducto(10L, 7L, 1L, new ProductoRequest("Leche", null, null, null)));
         assertThrows(GrupoNoEncontradoException.class, () -> productosService.listarProductos(99L, 4L, 1L));
         verifyNoInteractions(productoRepository);
+    }
+
+    @Test
+    void editarCambiaLosDatosConLasMismasReglasQueAlAnadir() {
+        prepararListaDeCasa();
+        Producto leche = producto(1L, "Leche");
+        leche.setCantidad(new BigDecimal("2"));
+        leche.setUnidad(UnidadMedida.L);
+        leche.setNota("Entera");
+        when(productoRepository.findByProductoIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(leche));
+
+        ProductoResponse response = productosService.editarProducto(10L, 4L, 1L, 1L,
+                new ProductoRequest("  Leche   sin lactosa ", null, UnidadMedida.KG, "  "));
+
+        assertEquals("Leche sin lactosa", response.getNombre());
+        assertNull(response.getCantidad());
+        assertNull(response.getUnidad(), "Sin cantidad no se guarda unidad");
+        assertNull(response.getNota(), "Una nota en blanco borra la que había");
+        assertEquals("Ana", response.getCreadoPor().getNombre(), "Editar no cambia quién lo añadió");
+        verify(productoRepository).existsByListaListaIdAndCompradoFalseAndNombreIgnoreCaseAndProductoIdNot(
+                4L, "Leche sin lactosa", 1L);
+    }
+
+    @Test
+    void editarNoDejaPonerElNombreDeOtroPendientePeroLoCompradoSi() {
+        prepararListaDeCasa();
+        Producto leche = producto(1L, "Leche");
+        Producto pan = producto(2L, "Pan");
+        pan.marcarComprado(ana);
+        when(productoRepository.findByProductoIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(leche));
+        when(productoRepository.findByProductoIdAndListaListaId(2L, 4L)).thenReturn(Optional.of(pan));
+        when(productoRepository.existsByListaListaIdAndCompradoFalseAndNombreIgnoreCaseAndProductoIdNot(
+                4L, "Huevos", 1L)).thenReturn(true);
+
+        assertThrows(ProductoConflictoException.class, () -> productosService.editarProducto(10L, 4L, 1L, 1L,
+                new ProductoRequest("Huevos", null, null, null)));
+        assertEquals("Leche", leche.getNombre(), "Si choca, no se cambia nada");
+
+        ProductoResponse comprado = productosService.editarProducto(10L, 4L, 2L, 1L,
+                new ProductoRequest("Huevos", null, null, null));
+        assertEquals("Huevos", comprado.getNombre());
+        assertTrue(comprado.isComprado());
+    }
+
+    @Test
+    void marcarGuardaQuienLoComproYRepetirloNoLoCambia() {
+        Usuario bea = usuario(2L, "Bea");
+        casa.agregarMiembro(bea);
+        prepararListaDeCasa();
+        Producto leche = producto(1L, "Leche");
+        when(productoRepository.findByProductoIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(leche));
+
+        ProductoResponse marcado = productosService.marcarComprado(10L, 4L, 1L, 1L);
+        ProductoResponse otraVez = productosService.marcarComprado(10L, 4L, 1L, 2L);
+
+        assertTrue(marcado.isComprado());
+        assertEquals("Ana", marcado.getCompradoPor().getNombre());
+        assertEquals("Ana", otraVez.getCompradoPor().getNombre(), "Quien lo compró primero se mantiene");
+        assertEquals(marcado.getFechaCompra(), otraVez.getFechaCompra());
+    }
+
+    @Test
+    void desmarcarLoDevuelveAPendienteSalvoQueSeHayaVueltoAApuntar() {
+        prepararListaDeCasa();
+        Producto leche = producto(1L, "Leche");
+        Producto pan = producto(2L, "Pan");
+        leche.marcarComprado(ana);
+        pan.marcarComprado(ana);
+        when(productoRepository.findByProductoIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(leche));
+        when(productoRepository.findByProductoIdAndListaListaId(2L, 4L)).thenReturn(Optional.of(pan));
+        when(productoRepository.existsByListaListaIdAndCompradoFalseAndNombreIgnoreCaseAndProductoIdNot(
+                4L, "Leche", 1L)).thenReturn(false);
+        when(productoRepository.existsByListaListaIdAndCompradoFalseAndNombreIgnoreCaseAndProductoIdNot(
+                4L, "Pan", 2L)).thenReturn(true);
+
+        ProductoResponse response = productosService.desmarcarComprado(10L, 4L, 1L, 1L);
+        assertFalse(response.isComprado());
+        assertNull(response.getCompradoPor());
+        assertNull(response.getFechaCompra());
+
+        ProductoConflictoException error = assertThrows(ProductoConflictoException.class,
+                () -> productosService.desmarcarComprado(10L, 4L, 2L, 1L));
+        assertTrue(error.getMessage().contains("Pan"));
+        assertTrue(pan.isComprado(), "Si choca, sigue comprado");
+    }
+
+    @Test
+    void quitarBorraElProductoYVaciarCompradosBorraSoloLoComprado() {
+        prepararListaDeCasa();
+        Producto leche = producto(1L, "Leche");
+        compra.agregarProducto(leche);
+        when(productoRepository.findByProductoIdAndListaListaId(1L, 4L)).thenReturn(Optional.of(leche));
+
+        productosService.quitarProducto(10L, 4L, 1L, 1L);
+        productosService.vaciarComprados(10L, 4L, 1L);
+
+        assertTrue(compra.getProductos().isEmpty(), "Al quitarlo de la lista, JPA lo borra (orphanRemoval)");
+        assertNull(leche.getLista());
+        verify(productoRepository).borrarComprados(4L);
+    }
+
+    @Test
+    void unProductoDeOtraListaDa404() {
+        prepararListaDeCasa();
+        when(productoRepository.findByProductoIdAndListaListaId(8L, 4L)).thenReturn(Optional.empty());
+
+        assertThrows(ProductoNoEncontradoException.class, () -> productosService.marcarComprado(10L, 4L, 8L, 1L));
+        assertThrows(ProductoNoEncontradoException.class, () -> productosService.desmarcarComprado(10L, 4L, 8L, 1L));
+        assertThrows(ProductoNoEncontradoException.class, () -> productosService.quitarProducto(10L, 4L, 8L, 1L));
+        assertThrows(ProductoNoEncontradoException.class, () -> productosService.editarProducto(10L, 4L, 8L, 1L,
+                new ProductoRequest("Leche", null, null, null)));
+        assertTrue(compra.getProductos().isEmpty());
+    }
+
+    @Test
+    void quienNoEsMiembroNoGestionaProductos() {
+        when(grupoRepository.findById(10L)).thenReturn(Optional.of(casa));
+
+        assertThrows(GrupoNoAutorizadoException.class, () -> productosService.marcarComprado(10L, 4L, 1L, 2L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> productosService.desmarcarComprado(10L, 4L, 1L, 2L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> productosService.quitarProducto(10L, 4L, 1L, 2L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> productosService.vaciarComprados(10L, 4L, 2L));
+        assertThrows(GrupoNoAutorizadoException.class, () -> productosService.editarProducto(10L, 4L, 1L, 2L,
+                new ProductoRequest("Leche", null, null, null)));
+        verifyNoInteractions(listaRepository, productoRepository);
     }
 
     private void prepararListaDeCasa() {
