@@ -1,0 +1,99 @@
+<dialog #dialog class="group-dialog product-dialog" aria-labelledby="product-dialog-title"
+	(close)="cerrado.emit()" (cancel)="alCancelar($event)" (click)="alPulsarFondo($event)">
+	<div class="group-dialog__panel">
+		<header class="group-dialog__header">
+			<div>
+				<p class="card-eyebrow group-dialog__group">{{ producto().comprado ? 'Comprado' : 'Por comprar' }}</p>
+				<h2 id="product-dialog-title">Editar producto</h2>
+			</div>
+			<button class="close-button" type="button" aria-label="Cerrar" [disabled]="ocupado()" (click)="cerrar()">
+				<span class="icono icono--cerrar" aria-hidden="true"></span>
+			</button>
+		</header>
+
+		<div class="group-dialog__body">
+			<form id="product-form" class="product-form" (submit)="guardar($event)" novalidate>
+				<div class="form-field">
+					<label class="form-label" for="editar-nombre">Producto</label>
+					<input #nombreInput class="form-control" id="editar-nombre" name="nombre" type="text"
+						[maxLength]="maxNombre" autocomplete="off" required [value]="nombre()" [disabled]="isSaving()"
+						[attr.aria-invalid]="nombreError() ? true : null"
+						[attr.aria-describedby]="nombreError() ? 'editar-nombre-error' : null"
+						(input)="alEscribir('nombre', $event)" />
+					@if (nombreError()) {
+					<p id="editar-nombre-error" class="field-error" role="alert">{{ nombreError() }}</p>
+					}
+				</div>
+
+				<div class="product-form__qty">
+					<div class="form-field">
+						<label class="form-label" for="editar-cantidad">
+							Cantidad <span class="optional">(opcional)</span>
+						</label>
+						<input #cantidadInput class="form-control" id="editar-cantidad" name="cantidad" type="text"
+							inputmode="decimal" autocomplete="off" placeholder="2" [value]="cantidad()" [disabled]="isSaving()"
+							[attr.aria-invalid]="cantidadError() ? true : null"
+							[attr.aria-describedby]="cantidadError() ? 'editar-cantidad-error' : null"
+							(input)="alEscribir('cantidad', $event)" />
+					</div>
+					<div class="form-field">
+						<label class="form-label" for="editar-unidad">Unidad</label>
+						<select class="form-control" id="editar-unidad" name="unidad" [disabled]="isSaving()"
+							(change)="alEscribir('unidad', $event)">
+							@for (opcion of opcionesUnidad; track opcion.valor) {
+							<option [value]="opcion.valor" [selected]="opcion.valor === unidad()">{{ opcion.texto }}</option>
+							}
+						</select>
+					</div>
+				</div>
+				@if (cantidadError()) {
+				<p id="editar-cantidad-error" class="field-error product-form__qty-error" role="alert">{{ cantidadError() }}</p>
+				}
+
+				<div class="form-field">
+					<label class="form-label" for="editar-nota">Nota <span class="optional">(opcional)</span></label>
+					<input class="form-control" id="editar-nota" name="nota" type="text" [maxLength]="maxNota"
+						autocomplete="off" placeholder="Marca, tamaño, sin lactosa..." [value]="nota()" [disabled]="isSaving()"
+						(input)="alEscribir('nota', $event)" />
+				</div>
+
+				@if (saveError()) {
+				<p class="form-error" role="alert">{{ saveError() }}</p>
+				}
+			</form>
+
+			<section class="delete-zone" aria-labelledby="remove-title">
+				<h3 id="remove-title">Quitar de la lista</h3>
+				@if (!confirmandoQuitar()) {
+				<p class="delete-zone__note">Se quita para todo el grupo.</p>
+				<button #quitarButton class="button-danger-outline" type="button" [disabled]="isSaving()"
+					(click)="pedirConfirmacionQuitar()">Quitar producto</button>
+				} @else {
+				<div class="delete-confirm" role="group" aria-labelledby="remove-confirm-text">
+					<p id="remove-confirm-text" class="delete-confirm__text">
+						<strong>¿Quitar «{{ producto().nombre }}»?</strong>
+						Desaparece de la lista para todo el grupo.
+					</p>
+					@if (removeError()) {
+					<p class="form-error" role="alert">{{ removeError() }}</p>
+					}
+					<div class="delete-confirm__actions">
+						<button #mantenerButton class="button-secondary" type="button" [disabled]="isRemoving()"
+							(click)="descartarQuitar()">No, dejarlo</button>
+						<button class="button-danger" type="button" [disabled]="isRemoving()" (click)="quitar()">
+							{{ isRemoving() ? 'Quitando...' : 'Sí, quitar' }}
+						</button>
+					</div>
+				</div>
+				}
+			</section>
+		</div>
+
+		<footer class="group-dialog__actions">
+			<button class="button-secondary" type="button" [disabled]="ocupado()" (click)="cerrar()">Cancelar</button>
+			<button class="button-primary" type="submit" form="product-form" [disabled]="ocupado()">
+				{{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
+			</button>
+		</footer>
+	</div>
+</dialog>

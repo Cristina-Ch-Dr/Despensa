@@ -28,7 +28,7 @@ export interface ListaGuardada {
  */
 @Component({
   selector: 'app-dialogo-lista',
-  styleUrls: ['../../dialogo-grupo.css', './dialogo-lista.css'],
+  styleUrls: ['../../dialogo-grupo.css', '../../confirmar-borrado.css', './dialogo-lista.css'],
   templateUrl: './dialogo-lista.html',
 })
 export class DialogoLista implements OnInit {

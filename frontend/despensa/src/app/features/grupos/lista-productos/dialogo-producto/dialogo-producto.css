@@ -1,0 +1,51 @@
+/* Formulario de un producto. La estructura del diálogo está en ../../dialogo-grupo.css. */
+.product-dialog {
+	max-height: min(44rem, calc(100dvh - 2rem));
+	width: min(32rem, calc(100% - 2rem));
+}
+
+.product-form {
+	display: grid;
+	gap: 1rem;
+}
+
+.form-field {
+	display: grid;
+	gap: .4rem;
+	min-width: 0;
+}
+
+.form-field .form-control {
+	min-height: 2.8rem;
+	padding: .6rem .75rem;
+}
+
+/* Cantidad y unidad van juntas: se leen como "2 kg". */
+.product-form__qty {
+	display: grid;
+	gap: .75rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.product-form__qty-error {
+	margin-top: -.5rem;
+}
+
+.optional {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+.field-error,
+.form-error {
+	margin: 0;
+}
+
+/* La zona de quitar y su confirmación están en ../../confirmar-borrado.css. */
+
+@media (max-width: 560px) {
+	.product-dialog {
+		max-height: 92dvh;
+		width: 100%;
+	}
+}

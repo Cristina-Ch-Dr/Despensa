@@ -184,6 +184,171 @@ describe('ListaProductos', () => {
     expect(avisosVisibles()).toEqual(['"Café" añadido a la lista.']);
   });
 
+  function toggle(nombre: string): HTMLButtonElement {
+    const fila = [...elemento().querySelectorAll('.product')].find(
+      (actual) => actual.querySelector('.product__name')?.textContent === nombre,
+    );
+    return fila!.querySelector<HTMLButtonElement>('.product__toggle')!;
+  }
+
+  it('al tocar un producto lo pasa a comprados al momento y se queda con lo que responde la API', async () => {
+    await abrir();
+    await cargar();
+
+    toggle('Naranjas').click();
+    await fixture.whenStable();
+
+    // Antes de que responda la API ya está en Comprados, el primero, comprado por la persona de la sesión.
+    expect(nombres('.products:not(.products--bought)')).toEqual(['Huevos']);
+    expect(nombres('.products--bought')).toEqual(['Naranjas', 'Pan']);
+    expect(toggle('Naranjas').getAttribute('aria-checked')).toBe('true');
+    expect(toggle('Naranjas').getAttribute('aria-busy')).toBe('true');
+    expect(toggle('Naranjas').textContent).toContain('Comprado por ti hoy a las');
+    expect(texto()).toContain('1 por comprar de 3');
+
+    // Un segundo toque mientras tanto no manda otra petición.
+    toggle('Naranjas').click();
+    http
+      .expectOne({ method: 'PUT', url: '/api/grupos/7/listas/3/productos/1/comprado' })
+      .flush({ ...productosIniciales[0], comprado: true, compradoPor: ana, fechaCompra: '2026-12-04T18:40:00' });
+    await fixture.whenStable();
+
+    expect(toggle('Naranjas').getAttribute('aria-busy')).toBeNull();
+    expect(nombres('.products--bought')).toEqual(['Naranjas', 'Pan']);
+    expect(avisosVisibles()).toEqual([]);
+  });
+
+  it('al tocar algo comprado lo devuelve a su sitio en lo pendiente', async () => {
+    await abrir();
+    await cargar([
+      producto({ productoId: 1, nombre: 'Naranjas', fechaCreacion: '2026-12-02T10:00:00' }),
+      producto({ productoId: 2, nombre: 'Huevos', fechaCreacion: '2026-12-02T12:00:00' }),
+      producto({
+        productoId: 3,
+        nombre: 'Pan',
+        fechaCreacion: '2026-12-02T11:00:00',
+        comprado: true,
+        compradoPor: bea,
+        fechaCompra: '2026-12-03T09:00:00',
+      }),
+    ]);
+
+    toggle('Pan').click();
+    await fixture.whenStable();
+    expect(nombres('.products:not(.products--bought)')).toEqual(['Naranjas', 'Pan', 'Huevos']);
+    expect(elemento().querySelector('.products--bought')).toBeNull();
+
+    http
+      .expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/3/productos/3/comprado' })
+      .flush(producto({ productoId: 3, nombre: 'Pan', fechaCreacion: '2026-12-02T11:00:00' }));
+    await fixture.whenStable();
+    expect(texto()).toContain('3 por comprar de 3');
+  });
+
+  it('si la API no deja marcarlo, lo devuelve a donde estaba y explica el motivo junto a la lista', async () => {
+    await abrir();
+    await cargar();
+
+    toggle('Pan').click();
+    http
+      .expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/3/productos/3/comprado' })
+      .flush(null, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    expect(nombres('.products--bought')).toEqual(['Pan']);
+    expect(elemento().querySelector('.action-error')?.textContent).toContain('"Pan" ya vuelve a estar apuntado');
+
+    toggle('Huevos').click();
+    await fixture.whenStable();
+    expect(elemento().querySelector('.action-error')).toBeNull();
+    http
+      .expectOne({ method: 'PUT', url: '/api/grupos/7/listas/3/productos/2/comprado' })
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(nombres('.products:not(.products--bought)')).toEqual(['Naranjas', 'Huevos']);
+    expect(texto()).toContain('No hemos podido marcar "Huevos" como comprado');
+  });
+
+  it('si alguien ya lo había quitado, desaparece de la lista', async () => {
+    await abrir();
+    await cargar();
+
+    toggle('Huevos').click();
+    http
+      .expectOne({ method: 'PUT', url: '/api/grupos/7/listas/3/productos/2/comprado' })
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(nombres('.product')).toEqual(['Naranjas', 'Pan']);
+    expect(texto()).toContain('"Huevos" ya no está en la lista');
+  });
+
+  it('el lápiz abre el diálogo de editar y lo guardado se ve en la lista con un aviso', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+    await abrir();
+    await cargar();
+
+    const lapiz = elemento().querySelector<HTMLButtonElement>('#editar-producto-2')!;
+    expect(lapiz.getAttribute('aria-label')).toBe('Editar o quitar Huevos');
+    lapiz.click();
+    await fixture.whenStable();
+    expect(elemento().querySelector('app-dialogo-producto dialog[open]')).not.toBeNull();
+
+    elemento().querySelector<HTMLFormElement>('#product-form')!.dispatchEvent(new Event('submit'));
+    http
+      .expectOne({ method: 'PUT', url: '/api/grupos/7/listas/3/productos/2' })
+      .flush({ ...productosIniciales[1], nombre: 'Huevos camperos' });
+    await fixture.whenStable();
+
+    expect(elemento().querySelector('app-dialogo-producto')).toBeNull();
+    expect(nombres('.products:not(.products--bought)')).toEqual(['Naranjas', 'Huevos camperos']);
+    expect(avisosVisibles()).toEqual(['Cambios guardados en "Huevos camperos".']);
+  });
+
+  it('vacía los comprados tras confirmarlo y actualiza el recuento', async () => {
+    await abrir();
+    await cargar();
+
+    const vaciar = [...elemento().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Vaciar comprados')!;
+    vaciar.click();
+    await fixture.whenStable();
+    expect(texto()).toContain('¿Quitar el producto comprado?');
+
+    const confirmar = [...elemento().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Sí, vaciar')!;
+    confirmar.click();
+    http.expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/3/productos/comprados' }).flush(null);
+    await fixture.whenStable();
+
+    expect(elemento().querySelector('.products--bought')).toBeNull();
+    expect(texto()).toContain('2 por comprar de 2');
+    expect(avisosVisibles()).toEqual(['Quitado 1 producto comprado.']);
+  });
+
+  it('si no se puede vaciar, lo dice dentro de la confirmación y no quita nada', async () => {
+    await abrir();
+    await cargar();
+
+    [...elemento().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Vaciar comprados')!.click();
+    await fixture.whenStable();
+    [...elemento().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Sí, vaciar')!.click();
+    http
+      .expectOne({ method: 'DELETE', url: '/api/grupos/7/listas/3/productos/comprados' })
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(elemento().querySelector('.clear-confirm')?.textContent).toContain('No hemos podido vaciar los comprados');
+    expect(nombres('.products--bought')).toEqual(['Pan']);
+    [...elemento().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'No, dejarlos')!.click();
+    await fixture.whenStable();
+    expect(elemento().querySelector('.clear-confirm')).toBeNull();
+  });
+
   it('si no es miembro del grupo lo explica y ofrece volver a Mis grupos', async () => {
     await abrir();
     http.expectOne('/api/grupos/7').flush(null, { status: 403, statusText: 'Forbidden' });

@@ -7,6 +7,8 @@ import { UnidadMedida } from '../../core/models/producto';
 
 const FORMATO_FECHA = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short' });
 const FORMATO_CANTIDAD = new Intl.NumberFormat('es', { maximumFractionDigits: 3 });
+const FORMATO_HORA = new Intl.DateTimeFormat('es', { hour: 'numeric', minute: '2-digit' });
+const FORMATO_DIA = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
 
 /** Cómo se lee cada unidad detrás de la cantidad: en singular y en plural. */
 const UNIDADES: Record<UnidadMedida, [string, string]> = {
@@ -73,6 +75,24 @@ export function textoCantidad(producto: { cantidad: number | null; unidad: Unida
 }
 
 /** Las fechas de evento llegan como "AAAA-MM-DD": se leen en hora local para no cambiar de día. */
+/**
+ * Cuándo se compró algo, para leerlo detrás de "Comprado por Ana": "hoy a las 18:40",
+ * "ayer a las 9:05" o "el 12 dic". La API manda la fecha y hora locales, sin zona.
+ */
+export function textoMomentoCompra(fechaHora: string, ahora = new Date()): string {
+  const momento = new Date(fechaHora);
+  const dia = new Date(momento.getFullYear(), momento.getMonth(), momento.getDate());
+  const hoyMismo = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  const dias = Math.round((hoyMismo.getTime() - dia.getTime()) / 86_400_000);
+  if (dias === 0) {
+    return `hoy a las ${FORMATO_HORA.format(momento)}`;
+  }
+  if (dias === 1) {
+    return `ayer a las ${FORMATO_HORA.format(momento)}`;
+  }
+  return `el ${FORMATO_DIA.format(momento)}`;
+}
+
 function fechaLocal(fecha: string): Date {
   const [anio, mes, dia] = fecha.split('-').map(Number);
   return new Date(anio, mes - 1, dia);

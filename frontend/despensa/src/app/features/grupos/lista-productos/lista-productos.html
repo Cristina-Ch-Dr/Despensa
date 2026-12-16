@@ -44,7 +44,7 @@
 			</span>
 			}
 		</div>
-		<h1 id="list-title">{{ lista.nombre }}</h1>
+		<h1 id="list-title" tabindex="-1">{{ lista.nombre }}</h1>
 		@if (lista.descripcion) {
 		<p class="page-intro">{{ lista.descripcion }}</p>
 		}
@@ -55,6 +55,10 @@
 			</span>
 		</div>
 	</header>
+
+	@if (accionError()) {
+	<p class="form-error action-error" role="alert">{{ accionError() }}</p>
+	}
 
 	<section class="products-section" aria-labelledby="pending-title">
 		<div class="section-heading">
@@ -72,22 +76,31 @@
 			}
 		</p>
 		} @else {
+		<p class="products-hint">Toca un producto para marcarlo como comprado.</p>
 		<ul class="products">
 			@for (producto of pendientes(); track producto.productoId) {
 			<li class="product">
-				<span class="product__dot" aria-hidden="true"></span>
-				<div class="product__body">
-					<p class="product__line">
-						<span class="product__name">{{ producto.nombre }}</span>
-						@if (textoCantidad(producto)) {
-						<span class="product__qty">{{ textoCantidad(producto) }}</span>
+				<button class="product__toggle" type="button" role="checkbox" aria-checked="false"
+					[attr.aria-busy]="cambiando().has(producto.productoId) || null" (click)="alternarComprado(producto)">
+					<span class="product__mark" aria-hidden="true"></span>
+					<span class="product__body">
+						<span class="product__line">
+							<span class="product__name">{{ producto.nombre }}</span>
+							@if (textoCantidad(producto)) {
+							<span class="product__qty">{{ textoCantidad(producto) }}</span>
+							}
+						</span>
+						@if (producto.nota) {
+						<span class="product__note">{{ producto.nota }}</span>
 						}
-					</p>
-					@if (producto.nota) {
-					<p class="product__note">{{ producto.nota }}</p>
-					}
-					<p class="product__meta">Añadido por {{ nombreDe(producto.creadoPor) }}</p>
-				</div>
+						<span class="product__meta">Añadido por {{ nombreDe(producto.creadoPor) }}</span>
+					</span>
+				</button>
+				<button class="product__edit" type="button" [id]="idEditar(producto)"
+					[attr.aria-label]="'Editar o quitar ' + producto.nombre" title="Editar"
+					(click)="abrirEdicion(producto)">
+					<span class="icono icono--edit" aria-hidden="true"></span>
+				</button>
 			</li>
 			}
 		</ul>
@@ -105,20 +118,59 @@
 		<ul class="products products--bought">
 			@for (producto of comprados(); track producto.productoId) {
 			<li class="product">
-				<span class="icono icono--check-small product__check" aria-hidden="true"></span>
-				<div class="product__body">
-					<p class="product__line">
-						<span class="product__name">{{ producto.nombre }}</span>
-						@if (textoCantidad(producto)) {
-						<span class="product__qty">{{ textoCantidad(producto) }}</span>
-						}
-					</p>
-					<p class="product__meta">Comprado por {{ nombreDe(producto.compradoPor) }}</p>
-				</div>
+				<button class="product__toggle" type="button" role="checkbox" aria-checked="true"
+					[attr.aria-busy]="cambiando().has(producto.productoId) || null" (click)="alternarComprado(producto)">
+					<span class="product__mark product__mark--done" aria-hidden="true">
+						<span class="icono icono--check-small"></span>
+					</span>
+					<span class="product__body">
+						<span class="product__line">
+							<span class="product__name">{{ producto.nombre }}</span>
+							@if (textoCantidad(producto)) {
+							<span class="product__qty">{{ textoCantidad(producto) }}</span>
+							}
+						</span>
+						<span class="product__meta">{{ textoComprado(producto) }}</span>
+					</span>
+				</button>
+				<button class="product__edit" type="button" [id]="idEditar(producto)"
+					[attr.aria-label]="'Editar o quitar ' + producto.nombre" title="Editar"
+					(click)="abrirEdicion(producto)">
+					<span class="icono icono--edit" aria-hidden="true"></span>
+				</button>
 			</li>
 			}
 		</ul>
+		<div class="bought-footer">
+			@if (!confirmandoVaciar()) {
+			<button #vaciarButton class="button-secondary clear-button" type="button" (click)="pedirConfirmacionVaciar()">
+				Vaciar comprados
+			</button>
+			} @else {
+			<div #confirmarVaciar class="delete-confirm clear-confirm" role="group" aria-labelledby="clear-confirm-text">
+				<p id="clear-confirm-text" class="delete-confirm__text">
+					<strong>¿Quitar {{ comprados().length === 1 ? 'el producto comprado' : 'los ' + comprados().length + ' productos comprados' }}?</strong>
+					Desaparecen de la lista para todo el grupo. Lo que queda por comprar no se toca.
+				</p>
+				@if (vaciarError()) {
+				<p class="form-error" role="alert">{{ vaciarError() }}</p>
+				}
+				<div class="delete-confirm__actions">
+					<button #mantenerCompradosButton class="button-secondary" type="button" [disabled]="isVaciando()"
+						(click)="descartarVaciar()">No, dejarlos</button>
+					<button class="button-danger" type="button" [disabled]="isVaciando()" (click)="vaciarComprados()">
+						{{ isVaciando() ? 'Vaciando...' : 'Sí, vaciar' }}
+					</button>
+				</div>
+			</div>
+			}
+		</div>
 	</section>
+	}
+
+	@if (editando(); as producto) {
+	<app-dialogo-producto [grupoId]="grupoId" [listaId]="listaId" [producto]="producto"
+		(guardado)="productoEditado($event)" (quitado)="productoQuitado($event)" (cerrado)="edicionCerrada()" />
 	}
 
 	<!-- Barra para apuntar productos: se queda fija abajo mientras se recorre la lista. -->

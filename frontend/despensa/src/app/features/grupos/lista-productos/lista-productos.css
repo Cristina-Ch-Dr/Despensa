@@ -73,40 +73,94 @@ h2 {
 	padding: 0;
 }
 
+.products-hint {
+	color: var(--muted);
+	font-size: .8rem;
+	margin: -.5rem 0 .6rem;
+}
+
+.action-error {
+	margin: 0 0 1rem;
+}
+
+/*
+ * Cada producto es una fila con dos botones: el grande (círculo + texto) lo marca o lo desmarca
+ * y el lápiz de la derecha abre el diálogo para editarlo o quitarlo.
+ */
 .product {
-	align-items: flex-start;
+	align-items: stretch;
 	display: flex;
-	gap: .85rem;
-	padding: .85rem 1rem;
 }
 
 .product + .product {
 	border-top: 1px solid var(--line);
 }
 
-.product__dot {
-	border: 2px solid var(--green);
-	border-radius: 50%;
-	flex: 0 0 auto;
-	height: .85rem;
-	margin-top: .3rem;
-	width: .85rem;
+.product__toggle {
+	align-items: flex-start;
+	background: transparent;
+	border: 0;
+	border-radius: .5rem;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	flex: 1 1 auto;
+	font: inherit;
+	gap: .85rem;
+	min-width: 0;
+	padding: .85rem .5rem .85rem 1rem;
+	text-align: left;
+	transition: background 160ms ease;
 }
 
-.product__check {
-	color: var(--green);
+.product__toggle:hover {
+	background: var(--surface-muted);
+}
+
+.product__toggle:focus-visible,
+.product__edit:focus-visible {
+	outline: 3px solid var(--green);
+	outline-offset: -3px;
+}
+
+/* Mientras responde la API el producto ya se ve en su sitio nuevo, algo apagado. */
+.product__toggle[aria-busy='true'] {
+	cursor: wait;
+	opacity: .65;
+}
+
+.product__mark {
+	align-items: center;
+	border: 2px solid var(--green);
+	border-radius: 50%;
+	display: inline-flex;
 	flex: 0 0 auto;
-	margin-top: .1rem;
+	height: 1.35rem;
+	justify-content: center;
+	margin-top: .05rem;
+	transition: background 160ms ease;
+	width: 1.35rem;
+}
+
+.product__toggle:hover .product__mark:not(.product__mark--done) {
+	background: var(--green-soft);
+}
+
+.product__mark--done {
+	background: var(--green-strong);
+	border-color: var(--green-strong);
+	color: var(--on-primary);
+}
+
+.product__mark--done .icono {
+	height: 1.15rem;
+	width: 1.15rem;
 }
 
 .product__body {
 	display: grid;
 	gap: .2rem;
 	min-width: 0;
-}
-
-.product__body p {
-	margin: 0;
 }
 
 .product__line {
@@ -144,6 +198,28 @@ h2 {
 	font-size: .75rem;
 }
 
+.product__edit {
+	align-items: center;
+	align-self: center;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	color: var(--muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 2.75rem;
+	justify-content: center;
+	margin-right: .35rem;
+	transition: background 160ms ease, color 160ms ease;
+	width: 2.75rem;
+}
+
+.product__edit:hover {
+	background: var(--green-soft);
+	color: var(--forest);
+}
+
 /* Lo comprado se queda a la vista, pero en segundo plano. */
 .products--bought .product__name {
 	color: var(--muted);
@@ -156,6 +232,24 @@ h2 {
 	color: var(--muted);
 }
 
+/* "Vaciar comprados" cierra el bloque de comprados, a la derecha; su confirmación ocupa el ancho. */
+.bought-footer {
+	display: flex;
+	flex-direction: column;
+	margin-top: .75rem;
+}
+
+.clear-confirm {
+	/* Hueco para la barra de añadir, que va pegada abajo y si no taparía los botones. */
+	scroll-margin-bottom: 9rem;
+}
+
+.clear-button {
+	align-self: flex-end;
+	min-height: 2.5rem;
+	padding: .45rem 1rem;
+}
+
 /* En el móvil la navegación está fija abajo: la barra se coloca justo encima. */
 @media (max-width: 700px) {
 	.composer {
@@ -164,7 +258,20 @@ h2 {
 }
 
 @media (max-width: 560px) {
-	.product {
-		padding: .8rem .85rem;
+	.product__toggle {
+		padding: .8rem .35rem .8rem .85rem;
+	}
+
+	.product__edit {
+		margin-right: .15rem;
+	}
+
+	.clear-button {
+		align-self: stretch;
+	}
+
+	/* En el móvil, además de la barra de añadir, está la navegación de abajo. */
+	.clear-confirm {
+		scroll-margin-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 10rem);
 	}
 }
