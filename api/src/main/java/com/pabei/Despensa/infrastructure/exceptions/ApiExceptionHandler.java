@@ -10,6 +10,7 @@ import com.pabei.Despensa.domain.exceptions.InvitacionGrupoNoEncontradaException
 import com.pabei.Despensa.domain.exceptions.ListaConflictoException;
 import com.pabei.Despensa.domain.exceptions.ListaNoEncontradaException;
 import com.pabei.Despensa.domain.exceptions.ProductoConflictoException;
+import com.pabei.Despensa.domain.exceptions.ProductoNoEncontradoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadConflictoException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadInvalidaException;
 import com.pabei.Despensa.domain.exceptions.SolicitudAmistadNoAutorizadaException;
@@ -43,7 +44,8 @@ public class ApiExceptionHandler {
             SolicitudAmistadNoEncontradaException.class,
             GrupoNoEncontradoException.class,
             InvitacionGrupoNoEncontradaException.class,
-            ListaNoEncontradaException.class
+            ListaNoEncontradaException.class,
+            ProductoNoEncontradoException.class
     })
     public ProblemDetail manejarNoEncontrado(RuntimeException exception, HttpServletRequest request) {
         return crearProblema(HttpStatus.NOT_FOUND, exception.getMessage(), request);

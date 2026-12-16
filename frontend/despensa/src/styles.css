@@ -355,6 +355,10 @@ a:focus-visible {
 	--icono: url(/assets/icons/dark_mode.svg);
 }
 
+.icono--edit {
+	--icono: url(/assets/icons/edit.svg);
+}
+
 .icono--flecha-atras {
 	--icono: url(/assets/icons/flecha_atras.svg);
 }

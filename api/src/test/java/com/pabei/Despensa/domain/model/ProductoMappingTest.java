@@ -98,7 +98,7 @@ class ProductoMappingTest {
         Lista recargada = em.find(Lista.class, lista.getListaId());
         List<String> nombres = recargada.getProductos().stream().map(Producto::getNombre).toList();
         List<String> desdeRepositorio = productoRepository
-                .findByListaListaIdOrderByCompradoAscFechaCreacionAsc(lista.getListaId())
+                .findByListaListaIdOrderByCompradoAscFechaCompraDescFechaCreacionAscProductoIdAsc(lista.getListaId())
                 .stream().map(Producto::getNombre).toList();
 
         assertThat(nombres).containsExactly("Huevos", "Leche");

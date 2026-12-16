@@ -13,16 +13,19 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Ver y añadir productos de una lista de extremo a extremo (seguridad + controlador + servicio + JPA sobre H2). */
+/** Ver, añadir, marcar, editar y quitar productos de una lista de extremo a extremo (seguridad + controlador + servicio + JPA sobre H2). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -125,6 +128,99 @@ class ProductosIntegrationTest {
         anadir(tokenBea, piso, compra, """
                 {"nombre": "Intruso"}
                 """).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void losMiembrosMarcanEditanYQuitanProductosYLosDemasNo() throws Exception {
+        String tokenAna = registrar("ana.gestion@example.com", "Ana");
+        String tokenBea = registrar("bea.gestion@example.com", "Bea");
+        Integer casa = crearGrupo(tokenAna, "Casa");
+        Integer piso = crearGrupo(tokenBea, "Piso");
+        Integer compra = crearLista(tokenAna, casa, "Compra semanal");
+        Integer otraLista = crearLista(tokenAna, casa, "Barbacoa");
+        String productos = "/api/grupos/" + casa + "/listas/" + compra + "/productos";
+        Integer leche = idDe(anadir(tokenAna, casa, compra, """
+                {"nombre": "Leche", "cantidad": 2, "unidad": "L"}
+                """));
+        Integer pan = idDe(anadir(tokenAna, casa, compra, """
+                {"nombre": "Pan"}
+                """));
+        Integer huevos = idDe(anadir(tokenAna, casa, compra, """
+                {"nombre": "Huevos"}
+                """));
+
+        // Marcar guarda quién lo compró; repetirlo no cambia nada.
+        conToken(put(productos + "/" + leche + "/comprado"), tokenAna)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.comprado").value(true))
+                .andExpect(jsonPath("$.compradoPor.nombre").value("Ana"))
+                .andExpect(jsonPath("$.fechaCompra").exists());
+        conToken(put(productos + "/" + leche + "/comprado"), tokenAna).andExpect(status().isOk());
+        conToken(put(productos + "/" + pan + "/comprado"), tokenAna).andExpect(status().isOk());
+
+        // Lo comprado va al final, empezando por lo último que se compró.
+        conToken(get(productos), tokenAna)
+                .andExpect(jsonPath("$[0].nombre").value("Huevos"))
+                .andExpect(jsonPath("$[1].nombre").value("Pan"))
+                .andExpect(jsonPath("$[2].nombre").value("Leche"));
+
+        // Editar: no se puede llamar a algo pendiente como otra cosa que ya está por comprar.
+        editar(tokenAna, productos + "/" + huevos, """
+                {"nombre": "Huevos camperos", "cantidad": 12, "nota": "De la granja"}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Huevos camperos"))
+                .andExpect(jsonPath("$.cantidad").value(12))
+                .andExpect(jsonPath("$.unidad").value("UNIDADES"))
+                .andExpect(jsonPath("$.nota").value("De la granja"));
+        anadir(tokenAna, casa, compra, """
+                {"nombre": "Leche"}
+                """).andExpect(status().isCreated());
+        editar(tokenAna, productos + "/" + huevos, """
+                {"nombre": "leche"}
+                """).andExpect(status().isConflict());
+
+        // Desmarcar la leche comprada chocaría con la que se acaba de volver a apuntar.
+        conToken(delete(productos + "/" + leche + "/comprado"), tokenAna).andExpect(status().isConflict());
+        conToken(delete(productos + "/" + pan + "/comprado"), tokenAna)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.comprado").value(false))
+                .andExpect(jsonPath("$.compradoPor").value(nullValue()));
+
+        // Bea no es del grupo, y un producto solo se encuentra desde su propia lista.
+        conToken(put(productos + "/" + pan + "/comprado"), tokenBea).andExpect(status().isForbidden());
+        conToken(delete(productos + "/" + pan), tokenBea).andExpect(status().isForbidden());
+        conToken(delete(productos + "/comprados"), tokenBea).andExpect(status().isForbidden());
+        conToken(put("/api/grupos/" + piso + "/listas/" + compra + "/productos/" + pan + "/comprado"), tokenBea)
+                .andExpect(status().isNotFound());
+        conToken(delete("/api/grupos/" + casa + "/listas/" + otraLista + "/productos/" + pan), tokenAna)
+                .andExpect(status().isNotFound());
+
+        // Quitar uno y vaciar lo comprado (solo queda la leche comprada).
+        conToken(delete(productos + "/" + huevos), tokenAna).andExpect(status().isNoContent());
+        conToken(delete(productos + "/comprados"), tokenAna).andExpect(status().isNoContent());
+        conToken(get(productos), tokenAna)
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].nombre").value("Pan"))
+                .andExpect(jsonPath("$[1].nombre").value("Leche"))
+                .andExpect(jsonPath("$[1].comprado").value(false));
+        conToken(delete(productos + "/" + huevos), tokenAna).andExpect(status().isNotFound());
+    }
+
+    private ResultActions conToken(MockHttpServletRequestBuilder peticion, String token) throws Exception {
+        return mockMvc.perform(peticion.header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
+    }
+
+    private ResultActions editar(String token, String url, String cuerpo) throws Exception {
+        return mockMvc.perform(put(url)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo));
+    }
+
+    private Integer idDe(ResultActions creado) throws Exception {
+        String cuerpo = creado.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(cuerpo, "$.productoId");
     }
 
     private void marcarComprado(String nombre, String emailComprador) {

@@ -2,7 +2,7 @@ import { UsuarioResumen } from "./usuario";
 
 export type UnidadMedida = "UNIDADES" | "KG" | "G" | "L" | "ML" | "PAQUETES";
 
-/** Respuesta de GET y POST /api/grupos/{grupoId}/listas/{listaId}/productos. */
+/** Un producto de una lista, tal y como lo devuelve /api/grupos/{grupoId}/listas/{listaId}/productos. */
 export interface ProductoResponse {
     productoId: number;
     listaId: number;
@@ -18,7 +18,7 @@ export interface ProductoResponse {
 }
 
 /**
- * Cuerpo para añadir un producto. Solo el nombre es obligatorio; la API ignora la unidad si no hay
+ * Cuerpo para añadir o editar un producto. Solo el nombre es obligatorio; la API ignora la unidad si no hay
  * cantidad y, con cantidad sin unidad, entiende que son unidades.
  */
 export interface ProductoRequest {

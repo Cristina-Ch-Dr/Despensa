@@ -112,60 +112,6 @@ textarea.form-control {
 	max-width: 14rem;
 }
 
-/* --- Borrar lista --- */
-
-h3 {
-	color: var(--forest);
-	font-family: var(--font-display);
-	font-size: 1.1rem;
-	font-weight: 600;
-	line-height: 1.2;
-	margin: 0 0 .5rem;
-}
-
-.delete-zone {
-	border-top: 1px solid var(--line);
-	margin-top: 1.25rem;
-	padding-top: 1.25rem;
-}
-
-.delete-zone__note {
-	color: var(--muted);
-	font-size: .85rem;
-	line-height: 1.5;
-	margin: 0 0 .75rem;
-}
-
-.delete-confirm {
-	background: var(--danger-soft);
-	border: 1px solid var(--danger-border);
-	border-radius: .35rem;
-	display: grid;
-	gap: .75rem;
-	padding: .9rem 1rem;
-}
-
-.delete-confirm__text {
-	color: var(--ink);
-	font-size: .875rem;
-	line-height: 1.55;
-	margin: 0;
-}
-
-.delete-confirm__text strong {
-	color: var(--danger);
-	display: block;
-	margin-bottom: .2rem;
-	overflow-wrap: anywhere;
-}
-
-.delete-confirm__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: .65rem;
-	justify-content: flex-end;
-}
-
 @media (max-width: 560px) {
 	.list-dialog {
 		max-height: 92dvh;
@@ -174,15 +120,6 @@ h3 {
 
 	.date-field .form-control {
 		max-width: none;
-	}
-
-	.button-danger-outline,
-	.delete-confirm__actions button {
-		width: 100%;
-	}
-
-	.delete-confirm__actions {
-		flex-direction: column-reverse;
 	}
 }
 

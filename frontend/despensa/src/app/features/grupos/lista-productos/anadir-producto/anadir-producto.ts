@@ -20,11 +20,8 @@ import {
   UnidadMedida,
 } from '../../../../core/models/producto';
 import { ProductosService } from '../../../../core/services/productos.service';
+import { leerCantidad, MAX_NOMBRE, normalizarNombre, OPCIONES_UNIDAD } from '../datos-producto';
 import { normalizarBusqueda, PartesResaltadas, resaltarCoincidencia } from './resaltar-coincidencia';
-
-/** Mismos límites que la API: así el error se ve antes de enviar. */
-const MAX_NOMBRE = 100;
-const MAX_CANTIDAD = 9999;
 
 /** Se espera a que el usuario deje de teclear este tiempo antes de pedir sugerencias. */
 export const ESPERA_SUGERENCIAS_MS = 300;
@@ -35,16 +32,6 @@ export const MIN_LETRAS_SUGERENCIAS = 2;
 interface SugerenciaVisible extends SugerenciaProducto {
   partes: PartesResaltadas;
 }
-
-/** Unidades en el orden del desplegable, con el texto que ve el usuario. */
-const OPCIONES_UNIDAD: { valor: UnidadMedida; texto: string }[] = [
-  { valor: 'UNIDADES', texto: 'Unidades' },
-  { valor: 'KG', texto: 'kg' },
-  { valor: 'G', texto: 'g' },
-  { valor: 'L', texto: 'L' },
-  { valor: 'ML', texto: 'ml' },
-  { valor: 'PAQUETES', texto: 'Paquetes' },
-];
 
 type Campo = 'nombre' | 'cantidad' | 'unidad' | 'nota';
 
@@ -207,8 +194,9 @@ export class AnadirProducto {
       return;
     }
     this.cerrarSugerencias();
-    const nombre = this.nombre().trim().replace(/\s+/g, ' ');
-    const cantidad = this.leerCantidad();
+    const nombre = normalizarNombre(this.nombre());
+    const { valor: cantidad, error: cantidadError } = leerCantidad(this.cantidad());
+    this.cantidadError.set(cantidadError);
     this.nombreError.set(nombre ? '' : 'Escribe qué hay que comprar.');
     if (!nombre) {
       this.nombreInput().nativeElement.focus();
@@ -269,26 +257,6 @@ export class AnadirProducto {
   /** Tras una petición el campo sigue deshabilitado hasta el siguiente render: se enfoca después. */
   private enfocarNombre(): void {
     afterNextRender(() => this.nombreInput().nativeElement.focus(), { injector: this.injector });
-  }
-
-  /** null si no hay cantidad, el número si es válido y undefined (con el error puesto) si no lo es. */
-  private leerCantidad(): number | null | undefined {
-    const texto = this.cantidad().trim().replace(',', '.');
-    if (!texto) {
-      this.cantidadError.set('');
-      return null;
-    }
-    const valor = Number(texto);
-    let error = '';
-    if (!Number.isFinite(valor) || valor <= 0) {
-      error = 'La cantidad debe ser un número mayor que cero.';
-    } else if (valor > MAX_CANTIDAD) {
-      error = `La cantidad no puede ser mayor que ${MAX_CANTIDAD}.`;
-    } else if (!/^\d+(\.\d{1,3})?$/.test(texto)) {
-      error = 'La cantidad admite como mucho 3 decimales.';
-    }
-    this.cantidadError.set(error);
-    return error ? undefined : valor;
   }
 
   /** Se queda la unidad elegida y el panel como estaba: al apuntar varias cosas suelen repetirse. */

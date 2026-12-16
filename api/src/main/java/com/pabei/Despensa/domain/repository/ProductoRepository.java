@@ -2,18 +2,36 @@ package com.pabei.Despensa.domain.repository;
 
 import com.pabei.Despensa.domain.model.Producto;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
-    List<Producto> findByListaListaIdOrderByCompradoAscFechaCreacionAsc(Long listaId);
+    /**
+     * Primero lo pendiente, por orden de llegada, y después lo comprado, empezando por lo último que
+     * se compró (lo pendiente no tiene fecha de compra, así que ese criterio no le afecta).
+     */
+    List<Producto> findByListaListaIdOrderByCompradoAscFechaCompraDescFechaCreacionAscProductoIdAsc(Long listaId);
+
+    /** El producto solo se encuentra desde su propia lista. */
+    Optional<Producto> findByProductoIdAndListaListaId(Long productoId, Long listaId);
 
     /** Si ya hay en la lista un producto con ese nombre que aún no se ha comprado. */
     boolean existsByListaListaIdAndCompradoFalseAndNombreIgnoreCase(Long listaId, String nombre);
+
+    /** Como el anterior, pero sin contar el propio producto (al editarlo o al devolverlo a pendiente). */
+    boolean existsByListaListaIdAndCompradoFalseAndNombreIgnoreCaseAndProductoIdNot(
+            Long listaId, String nombre, Long productoId);
+
+    /** Borra de una vez lo ya comprado de la lista y devuelve cuántos se han borrado. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from Producto p where p.lista.listaId = :listaId and p.comprado = true")
+    int borrarComprados(@Param("listaId") Long listaId);
 
     /** Recuento de productos de cada lista. Las listas sin productos no aparecen en el resultado. */
     interface RecuentoProductos {

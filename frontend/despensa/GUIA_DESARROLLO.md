@@ -108,6 +108,8 @@ El banner, el sidebar responsive, el enlace para saltar al contenido y la zona p
 6. Usa `environment.apiUrl` como base de la API. En desarrollo, `proxy.conf.json` reenvía `/api/**` a `http://localhost:8080`; no fijes esa URL en servicios o componentes.
 7. Conserva estados de carga y mensajes de error explícitos para las peticiones. No ocultes errores ni conviertas fallos HTTP en respuestas aparentemente correctas.
    Para confirmar que una acción ha salido bien ("Lista creada", "Producto añadido") usa `AvisosService.mostrar(mensaje)`: saca un aviso tipo toast que se va solo a los 4 segundos (se para con el ratón o el foco encima) y se anuncia al lector de pantalla. No añadas párrafos de éxito en la página. Los errores no van en avisos: se quedan junto al formulario o la acción que ha fallado para que no desaparezcan. Dentro de un diálogo que sigue abierto (por ejemplo, "Cambios guardados" en los ajustes del grupo) el mensaje se queda en el diálogo, porque el aviso quedaría detrás.
+   Las acciones muy repetidas cuyo resultado ya se ve en pantalla, como marcar un producto como comprado, no sacan aviso: se aplican al momento y, si la API falla, se deshacen y el error se explica junto a la lista.
+   Para borrar o quitar algo, pide confirmación en la propia pantalla o diálogo con la caja roja de `features/grupos/confirmar-borrado.css` ("¿Quitar…?" con "No" y "Sí, quitar"), en vez de `confirm()` del navegador.
 8. Mantén la accesibilidad existente: etiquetas asociadas a controles, nombres accesibles para botones, errores perceptibles y estados anunciados cuando sea necesario.
 
 ## API y autenticación actuales
